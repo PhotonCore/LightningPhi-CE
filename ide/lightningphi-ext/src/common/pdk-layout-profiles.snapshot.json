@@ -1,0 +1,74 @@
+{
+  "schema": "pdk_layout_profiles/1",
+  "note": "One layout profile per PDK: what a layout should look like under that PDK (chip frame / die, annotations, I/O pitch, DRC deck, floorplan defaults). It extends, and does not replace, pic/common/pdk_layer_maps.json: layers and rules stay there and a profile only references them through layers_ref. Every field that states a fact carries a source {kind, ref, verified}; verified is repo | doc | false, and a value with verified=false must not be quoted as a fact. Read through scripts/common/pdk_layout_profile.py. Confidential PDKs have no entry here.",
+  "profiles": {
+    "siepic-ebeam": {
+      "kind": "pic",
+      "layers_ref": "pdk_layer_maps#siepic-ebeam",
+      "chip_frame": {
+        "layer": "FLOORPLAN", "required": true, "default_um": [605, 410], "origin": "lower_left",
+        "source": {"kind": "shuttle", "ref": "UBC openEBL standard chip frame; the size is the one used by pic/common/siepic/example_ring.py and example_mzi.py", "verified": "repo"}
+      },
+      "annotations": {
+        "text_layer": "TEXT",
+        "required_labels": [{"pattern": "opt_in_TE_1550_device_*", "role": "optical_test_port"}],
+        "device_markers": ["DEVREC", "PINREC"],
+        "source": {"kind": "doc", "ref": "SiEPIC-Tools 0.5.31 SiEPIC/utils/__init__.py find_automated_measurement_labels: label format opt_in_<polarization>_<wavelength>_<type>_<deviceID>_<params>; the opt_in label must sit within 10 um of a grating coupler tip (siepic_ebeam_pdk 0.4.53 DFT.xml, opt_in/max-distance-to-grating-coupler)", "verified": "doc"}
+      },
+      "io": {
+        "grating_coupler": {
+          "cell": "GC_TE_1550_8degOxide_BB", "pitch_um": 127, "min_spacing_um": 60, "array_axis": "y",
+          "source": {"kind": "doc", "ref": "siepic_ebeam_pdk 0.4.53 DFT.xml (sha256 fdce5ae76ee1e2ed14f3acabdb2947d1c65373e2370369e0e9404e133a544625): gc-pitch 127, minimum-gc-spacing 60, gc-array-orientation 90 (vertical), GC_TE_1550_8degOxide_BB is listed in gc-orientation", "verified": "doc"}
+        }
+      },
+      "drc": {
+        "tool": "klayout", "deck": "SiEPIC_EBeam_DRC.lydrc", "signoff": false,
+        "source": {"kind": "repo", "ref": "drc/SiEPIC_EBeam_DRC.lydrc in the siepic-ebeam PDK subset (pdk_layer_maps.json source.drc); the deck header calls itself a basic DRC deck, so it is not a shuttle sign-off deck", "verified": "repo"}
+      },
+      "floorplan_defaults": {"frame": "chip_frame", "margin_um": 0, "tiling": false, "source": {"kind": "assumption", "ref": "UI defaults of this repository", "verified": false}}
+    },
+    "gdsfactory-generic": {
+      "kind": "pic",
+      "layers_ref": "pdk_layer_maps#generic",
+      "chip_frame": {
+        "layer": "FLOORPLAN", "required": false, "default_um": null, "origin": null,
+        "source": {"kind": "assumption", "ref": "the generic process has no foundry frame; FLOORPLAN 64/0 is this repository's assumption (pdk_layer_maps.json)", "verified": false}
+      },
+      "io": {"grating_coupler": null},
+      "drc": {"tool": "ring_flow-builtin", "deck": null, "signoff": false, "source": {"kind": "repo", "ref": "ring_flow built-in checks; theoretical model, not fabricable", "verified": "repo"}}
+    },
+    "sky130A": {
+      "kind": "digital",
+      "layers_ref": "pdk_open#sky130A",
+      "chip_frame": {"layer": null, "required": false, "default_um": null, "origin": null, "source": {"kind": "none", "ref": "the die is set by the flow or by the chosen shuttle, not by the PDK", "verified": false}},
+      "floorplan_defaults": {
+        "engine": "openroad", "core_utilization_pct": 40, "aspect_ratio": 1.0, "core_margin_um": 10, "io_placement": "auto", "pdn": "platform-default",
+        "source": {"kind": "assumption", "ref": "starting values for the floorplan panel (keys map to ORFS CORE_UTILIZATION / CORE_ASPECT_RATIO / CORE_MARGIN); not a PDK rule", "verified": false}
+      },
+      "drc": {"tool": "klayout", "deck": null, "signoff": false, "source": {"kind": "none", "ref": "deck file under <PDK_ROOT>/sky130A/libs.tech/klayout not checked yet", "verified": false}},
+      "pnr": {"platform": "sky130hd", "orfs_platform_dir": "sky130hd", "source": {"kind": "repo", "ref": "standard-cell library sky130_fd_sc_hd", "verified": "repo"}}
+    },
+    "gf180mcuD": {
+      "kind": "digital",
+      "layers_ref": "pdk_open#gf180mcuD",
+      "chip_frame": {"layer": null, "required": false, "default_um": null, "origin": null, "source": {"kind": "none", "ref": "the die is set by the flow or by the chosen shuttle, not by the PDK", "verified": false}},
+      "floorplan_defaults": {
+        "engine": "openroad", "core_utilization_pct": 40, "aspect_ratio": 1.0, "core_margin_um": 10, "io_placement": "auto", "pdn": "platform-default",
+        "source": {"kind": "assumption", "ref": "starting values for the floorplan panel; not a PDK rule", "verified": false}
+      },
+      "drc": {"tool": "klayout", "deck": null, "signoff": false, "source": {"kind": "none", "ref": "deck not checked yet", "verified": false}},
+      "pnr": {"platform": "gf180", "orfs_platform_dir": "gf180", "source": {"kind": "none", "ref": "whether the image carries this ORFS platform directory is not checked", "verified": false}}
+    },
+    "ihp-sg13g2": {
+      "kind": "digital",
+      "layers_ref": "pdk_open#ihp-sg13g2",
+      "chip_frame": {"layer": null, "required": false, "default_um": null, "origin": null, "source": {"kind": "none", "ref": "the die is set by the flow or by the chosen shuttle, not by the PDK", "verified": false}},
+      "floorplan_defaults": {
+        "engine": "openroad", "core_utilization_pct": 40, "aspect_ratio": 1.0, "core_margin_um": 10, "io_placement": "auto", "pdn": "platform-default",
+        "source": {"kind": "assumption", "ref": "starting values for the floorplan panel; not a PDK rule", "verified": false}
+      },
+      "drc": {"tool": "klayout", "deck": null, "signoff": false, "source": {"kind": "none", "ref": "deck not checked yet; the IHP scripts need a minimum KLayout version read from versions.txt (pdk_open.py)", "verified": false}},
+      "pnr": {"platform": "ihp-sg13g2", "orfs_platform_dir": "ihp-sg13g2", "source": {"kind": "none", "ref": "whether the image carries this ORFS platform directory is not checked", "verified": false}}
+    }
+  }
+}

@@ -1,0 +1,102 @@
+{
+ "name": "sky130hd",
+ "title": "SkyWater sky130 HD（130nm，tt / 25C / 1.8V）",
+ "restriction": null,
+ "data_status": null,
+ "liberty": {
+  "server_rel": "pdks/sky130_fd_sc_hd__tt_025C_1v80.lib",
+  "image_path": "/OpenROAD-flow-scripts/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib",
+  "local_candidates": [
+   "~/works/com/puzzle/recovered/sky130_fd_sc_hd__tt_025C_1v80.lib"
+  ],
+  "known": {
+   "ec0e1067a35c8bf20b11e58d1e8ac53326067e4dac84a125cc1b917a3518d0d9": {
+    "name": "sky130_fd_sc_hd",
+    "corner": "tt",
+    "temp_c": 25,
+    "vdd": 1.8
+   }
+  }
+ },
+ "sta": {
+  "note": "OpenSTA 能选的工艺角：只列有 liberty 的角。ORFS 镜像里 sky130hd 平台只带 tt（lib/ 下没有 ff / ss），所以只有 tt",
+  "corners": {
+   "tt": {"temp_c": 25, "vdd": 1.8, "liberty_image_path": "/OpenROAD-flow-scripts/flow/platforms/sky130hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib"}
+  }
+ },
+ "cells": {
+  "name_regex": "sky130_\\w+",
+  "seq_regex": "__(df|dl|sdf|edf)",
+  "driving_cell": "sky130_fd_sc_hd__inv_2",
+  "driving_pin": "Y",
+  "flop_regex": "sky130_fd_sc_hd__df\\w+",
+  "output_pins": ["X", "Y", "Q", "Q_N"]
+ },
+ "ff": {
+  "setup_ns": 0.1,
+  "clk_q_ns": 0.35,
+  "note": "sky130_fd_sc_hd__dfxtp_1 @ tt / 25C / 1.8V：建立时间取 CLK 与数据转换时间最小档（0.01 ns）的值，clk-to-q 取小负载档的上沿"
+ },
+ "sdc": {
+  "clock_transition_ns": 0.15,
+  "max_transition_ns": 1.5,
+  "max_fanout": 16
+ },
+ "dont_use": [
+  "sky130_fd_sc_hd__probe_p_8",
+  "sky130_fd_sc_hd__probec_p_8",
+  "sky130_fd_sc_hd__lpflow_bleeder_1",
+  "sky130_fd_sc_hd__lpflow_clkbufkapwr_1",
+  "sky130_fd_sc_hd__lpflow_clkbufkapwr_2",
+  "sky130_fd_sc_hd__lpflow_clkbufkapwr_4",
+  "sky130_fd_sc_hd__lpflow_clkbufkapwr_8",
+  "sky130_fd_sc_hd__lpflow_clkbufkapwr_16",
+  "sky130_fd_sc_hd__lpflow_clkinvkapwr_1",
+  "sky130_fd_sc_hd__lpflow_clkinvkapwr_2",
+  "sky130_fd_sc_hd__lpflow_clkinvkapwr_4",
+  "sky130_fd_sc_hd__lpflow_clkinvkapwr_8",
+  "sky130_fd_sc_hd__lpflow_clkinvkapwr_16",
+  "sky130_fd_sc_hd__lpflow_decapkapwr_3",
+  "sky130_fd_sc_hd__lpflow_decapkapwr_4",
+  "sky130_fd_sc_hd__lpflow_decapkapwr_6",
+  "sky130_fd_sc_hd__lpflow_decapkapwr_8",
+  "sky130_fd_sc_hd__lpflow_decapkapwr_12",
+  "sky130_fd_sc_hd__lpflow_inputiso0n_1",
+  "sky130_fd_sc_hd__lpflow_inputiso0p_1",
+  "sky130_fd_sc_hd__lpflow_inputiso1n_1",
+  "sky130_fd_sc_hd__lpflow_inputiso1p_1",
+  "sky130_fd_sc_hd__lpflow_inputisolatch_1",
+  "sky130_fd_sc_hd__lpflow_isobufsrc_1",
+  "sky130_fd_sc_hd__lpflow_isobufsrc_2",
+  "sky130_fd_sc_hd__lpflow_isobufsrc_4",
+  "sky130_fd_sc_hd__lpflow_isobufsrc_8",
+  "sky130_fd_sc_hd__lpflow_isobufsrc_16",
+  "sky130_fd_sc_hd__lpflow_isobufsrckapwr_16",
+  "sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_1",
+  "sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_2",
+  "sky130_fd_sc_hd__lpflow_lsbuf_lh_hl_isowell_tap_4",
+  "sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_4",
+  "sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_1",
+  "sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_2",
+  "sky130_fd_sc_hd__lpflow_lsbuf_lh_isowell_tap_4"
+ ],
+ "orfs": {
+  "note": "ORFS 整流程里只有 prep（网表整理）要这些；平台本身用镜像自带的 sky130hd，不生成。数值与镜像里 platforms/sky130hd/config.mk 的 TIEHI/TIELO/MIN_BUF_CELL_AND_PORTS 一致",
+  "builtin_platform": true,
+  "platform": "sky130hd",
+  "platform_dir": "/OpenROAD-flow-scripts/flow/platforms/sky130hd",
+  "make_vars": {},
+  "pdk_open_id": "sky130A",
+  "lyp": {"pdk_rel": null, "platform_file": "/OpenROAD-flow-scripts/flow/platforms/sky130hd/sky130hd.lyp", "note": "The ORFS platform's own sky130hd.lyp (as in the first pnr release; unchanged)."},
+  "tie_hi": {"cell": "sky130_fd_sc_hd__conb_1", "pin": "HI"},
+  "tie_lo": {"cell": "sky130_fd_sc_hd__conb_1", "pin": "LO"},
+  "min_buf": {"cell": "sky130_fd_sc_hd__buf_4", "in": "A", "out": "X"},
+  "lpflow_map": "lpflow_map.v"
+ },
+ "openroad": {
+  "platform_tcl": "sky130hd.tcl",
+  "set_dont_use": false,
+  "tech_lef": null,
+  "sc_lef": null
+ }
+}

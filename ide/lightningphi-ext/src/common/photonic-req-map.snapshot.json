@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "units": {
+    "none": {
+      "": 1
+    },
+    "db": {
+      "dB": 1
+    },
+    "nm": {
+      "nm": 1,
+      "um": 1000,
+      "µm": 1000,
+      "μm": 1000
+    },
+    "um": {
+      "um": 1,
+      "µm": 1,
+      "μm": 1,
+      "mm": 1000,
+      "nm": 0.001
+    }
+  },
+  "keys": {
+    "wavelength_nm": {
+      "role": "device",
+      "type": "float",
+      "op": "=",
+      "unit_set": "nm",
+      "unit": "nm",
+      "aliases": [
+        "wavelength",
+        "center_wavelength_nm",
+        "operating_wavelength_nm"
+      ],
+      "terms": [
+        "工作波长",
+        "中心波长",
+        "wavelength"
+      ]
+    },
+    "insertion_loss_db": {
+      "role": "device",
+      "type": "float",
+      "op": "<=",
+      "unit_set": "db",
+      "unit": "dB",
+      "aliases": [
+        "insertion_loss",
+        "il_db"
+      ],
+      "terms": [
+        "插入损耗",
+        "insertion loss"
+      ]
+    },
+    "crosstalk_db": {
+      "role": "device",
+      "type": "float",
+      "op": null,
+      "unit_set": "db",
+      "unit": "dB",
+      "aliases": [
+        "crosstalk",
+        "isolation_db"
+      ],
+      "terms": [
+        "相邻隔离度",
+        "隔离度",
+        "crosstalk",
+        "isolation"
+      ]
+    },
+    "bandwidth_nm": {
+      "role": "device",
+      "type": "float",
+      "op": null,
+      "unit_set": "nm",
+      "unit": "nm",
+      "aliases": [
+        "bandwidth",
+        "optical_bandwidth_nm",
+        "bw_nm"
+      ],
+      "terms": [
+        "光学带宽",
+        "optical bandwidth"
+      ]
+    },
+    "port_count": {
+      "role": "device",
+      "type": "int",
+      "op": "=",
+      "unit_set": "none",
+      "aliases": [
+        "ports",
+        "num_ports"
+      ],
+      "terms": [
+        "端口数",
+        "port count"
+      ]
+    },
+    "waveguide_width_nm": {
+      "role": "device",
+      "type": "float",
+      "op": "=",
+      "unit_set": "nm",
+      "unit": "nm",
+      "aliases": [
+        "waveguide_width",
+        "wg_width_nm"
+      ],
+      "terms": [
+        "波导宽度",
+        "waveguide width"
+      ]
+    },
+    "waveguide_length_um": {
+      "role": "device",
+      "type": "float",
+      "op": "=",
+      "unit_set": "um",
+      "unit": "um",
+      "aliases": [
+        "waveguide_length",
+        "wg_length_um"
+      ],
+      "terms": [
+        "波导长度",
+        "waveguide length"
+      ]
+    }
+  }
+}

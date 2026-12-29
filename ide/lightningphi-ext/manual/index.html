@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LightningPhi™ User Manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18.5 10 L10 18.5 L1.5 10 Z"/></svg>LightningPhi™ <span class="sub">User Manual</span></a>
+    <span class="spacer"></span>
+    <a class="home-link" href="index.html">Contents</a>
+    <a class="lang-link" href="zh-cn/index.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+        <li><a href="#what">What LightningPhi™ is</a></li>
+        <li><a href="#flow">The design flow</a></li>
+        <li><a href="#pdk">Available PDKs</a></li>
+        <li><a href="#contents">Contents</a></li>
+        <li><a href="#getting-around">Getting around</a>
+            <ul>
+                <li><a href="#header">Header bar</a></li>
+                <li><a href="#navbar">Left navigation bar</a></li>
+                <li><a href="#main-area">Side bar and main area</a></li>
+                <li><a href="#language">Language</a></li>
+                <li><a href="#theme">Light and dark theme</a></li>
+                <li><a href="#help">Opening this manual</a></li>
+                <li><a href="#ai-chat">AI Chat</a></li>
+            </ul>
+        </li>
+        <li><a href="#conventions">Conventions</a></li>
+    </ul>
+</nav>
+
+<main>
+<h1>LightningPhi™ User Manual</h1>
+<p class="lead">LightningPhi™ is a design environment for converged photonic-electronic and optical interconnect chips, with one flow from requirements to layout.</p>
+
+<h2 id="what">What LightningPhi™ is</h2>
+<p>LightningPhi™ runs in your web browser. In one workspace you record the design requirements, design photonic devices, simulate them and their circuits, generate and check layouts, and collect the results of every stage. Everything the IDE shows is read from ordinary files in the workspace, and edits are written back to them.</p>
+
+<h2 id="flow">The design flow</h2>
+<p>Each manual page describes one view. The views follow the order of the design flow:</p>
+<ol class="flow">
+    <li><strong>LightningAgent™</strong>: record the requirements and confirm them one by one.</li>
+    <li><strong>LightningPDS™</strong>: generate the layout of a photonic device from a parameterized template.</li>
+    <li><strong>Schematic</strong>: view RTL block diagrams, SPICE netlists and Xschem schematics.</li>
+    <li><strong>Simulation</strong>: run SPICE testbenches and view the waveforms.</li>
+    <li><strong>Layout</strong>: view the layouts, then run the layout checks (design rule check, DRC, and layout versus schematic, LVS).</li>
+</ol>
+
+<h2 id="pdk">Available process design kits (PDKs)</h2>
+<!--lf-or:index-pdk--><p>LightningPhi™ CE works with five process design kit (PDK) options, in a photonic group and an electronic group. Options based on theory models use assumed device parameters and contain no foundry data.</p>
+<table>
+    <thead><tr><th>Group</th><th>PDK</th><th>Process</th><th>What CE uses it for</th><th>How to get it</th></tr></thead>
+    <tbody>
+        <tr><td>Photonic</td><td>SiEPIC EBeam</td><td>220 nm SOI, electron-beam lithography</td><td>The single-ring example: layout, rule check, connectivity verification, netlist extraction, spectral simulation</td><td>Installed with the Python packages by <code>ci/install-core-deps.sh</code></td></tr>
+        <tr><td>Photonic</td><td>gdsfactory generic</td><td>Generic 220 nm SOI, theory models, no foundry behind it</td><td>Parametric templates in LightningPDS™ and the component library of the Layout view</td><td>Installed with the Python packages and by <code>npm run plugins</code></td></tr>
+        <tr><td>Electronic</td><td>sky130A</td><td>130 nm CMOS</td><td>Layer colors and the rule check of the Layout view</td><td><code>pdk_open.py fetch sky130A</code></td></tr>
+        <tr><td>Electronic</td><td>gf180mcuD</td><td>180 nm CMOS</td><td>Layer colors and the rule check of the Layout view</td><td><code>pdk_open.py fetch gf180mcuD</code></td></tr>
+        <tr><td>Electronic</td><td>ihp-sg13g2</td><td>130 nm SiGe BiCMOS</td><td>Layer colors, rule check and layout versus schematic check of the Layout view</td><td><code>pdk_open.py fetch ihp-sg13g2</code></td></tr>
+    </tbody>
+</table>
+<p><strong>SiEPIC EBeam.</strong> Its rule check covers a subset of the design rules; the result is not a foundry sign-off. <strong>gdsfactory generic.</strong> It has no rule deck, so layouts made with it show no check buttons.</p>
+<p><strong>sky130A, gf180mcuD, ihp-sg13g2.</strong> CE does not ship the data of these open PDKs. <code>core/scripts/common/pdk_open.py</code> downloads the pinned upstream release into a directory of your choice and verifies it against a recorded digest; each PDK takes about 1 GB. Start the interface with the environment variable <code>PDK_ROOT</code> set to that directory, and the PDKs appear in the Layout view and in the <span class="ui">Chips and PDK</span> dialog.</p>
+<p>The workspace file <a href="workspace.html#chips"><code>chips.json</code></a> assigns a PDK to the files of each chip. Click <span class="ui">Choose PDKs…</span> in the LightningAgent™ view to open the <span class="ui">Chips and PDK</span> dialog, which lists only the installed PDKs, pick a PDK for each chip and click <span class="ui">Apply</span>. A <code>chips.json</code> written by hand works as well. The Layout, Simulation and other views show the PDK in use and its source.</p><!--/lf-or:index-pdk-->
+
+<h2 id="contents">Contents</h2>
+<div class="cards">
+    <a href="home.html"><strong>Home</strong><span>Create a design, recent workspaces, the flow diagram.</span></a>
+    <a href="agent.html"><strong>LightningAgent™</strong><span>Chat sessions, requirements, flow plans.</span></a>
+    <!--lf:cards-a-->
+    <a href="pds.html"><strong>LightningPDS™</strong><span>PIC spec, device design, layout structure.</span></a>
+    <a href="schematic.html"><strong>Schematic</strong><span>RTL block diagrams, SPICE netlists, Xschem schematics.</span></a>
+    <a href="simulation.html"><strong>Simulation</strong><span>Waveforms, SPICE testbench runs.</span></a>
+    <a href="layout.html"><strong>Layout</strong><span>KLayout viewer, DRC, LVS, component library.</span></a>
+    <!--lf:cards-b-->
+    <a href="workspace.html"><strong>Workspace and settings</strong><span>chips.json, PDKs, run directories, Explorer.</span></a>
+</div>
+
+<h2 id="getting-around">Getting around</h2>
+
+<h3 id="header">Header bar</h3>
+<p>The bar across the top of the window holds, from left to right:</p>
+<table>
+    <tr><th>Control</th><th>What it does</th></tr>
+    <tr><td><span class="ui">Menu</span> (three lines)</td><td>Opens the main menu: File, Edit, Selection, View, Go, Help. Keyboard shortcuts work as usual without opening it.</td></tr>
+    <tr><td>LightningPhi™ logo and release</td><td>The product name and release (<code>v1.0-xz</code>; the community edition shows its own version number).</td></tr>
+    <tr><td>Workspace name</td><td>The folder you are working in. Hover over it to see the full path.</td></tr>
+    <tr><td>Language (globe, <code>EN</code> / <code>中</code>)</td><td>Switches the display language. See <a href="#language">Language</a>.</td></tr>
+    <tr><td>Theme (sun / moon)</td><td>Switches between the light and the dark theme.</td></tr>
+    <tr><td><span class="ui">?</span></td><td>Opens this user manual in a new browser tab.</td></tr>
+    <tr><td><span class="ui">AI Chat</span></td><td>Shows or hides the general AI Chat panel. Hidden in the Home and LightningAgent™ views, which have their own chat.</td></tr>
+</table>
+
+<h3 id="navbar">Left navigation bar</h3>
+<p>The narrow icon bar on the far left switches between views. The order is fixed:</p>
+<table>
+    <tr><th>Icon</th><th>View</th><th>Use it to</th></tr>
+    <tr><td>House</td><td><a href="home.html">Home</a></td><td>Start a new design, reopen a workspace, see the flow.</td></tr>
+    <tr><td>Speech bubbles</td><td><a href="agent.html">LightningAgent™</a></td><td>Capture requirements and constraints in a chat.</td></tr>
+    <!--lf:nav-rows-a-->
+    <tr><td>Ring resonator</td><td><a href="pds.html">LightningPDS™</a></td><td>Design the photonic devices of the photonic integrated circuit (PIC) spec.</td></tr>
+    <tr><td>Circuit board</td><td><a href="schematic.html">Schematic</a></td><td>View Register Transfer Level (RTL) hierarchy, Simulation Program with Integrated Circuit Emphasis (SPICE) netlists and Xschem schematics.</td></tr>
+    <tr><td>Pulse</td><td><a href="simulation.html">Simulation</a></td><td>Run simulations and view waveforms.</td></tr>
+    <tr><td>Layers</td><td><a href="layout.html">Layout</a></td><td>View layouts, run DRC / LVS, generate components.</td></tr>
+    <!--lf:nav-rows-b-->
+    <tr><td>Files</td><td><a href="workspace.html#explorer">Explorer</a></td><td>Browse and edit the files of the workspace.</td></tr>
+    <tr><td>Branch</td><td><a href="workspace.html#scm">Source Control</a></td><td>Review changes and commit.</td></tr>
+</table>
+<p>Search and Extensions are not on the bar by default. Open them from the <span class="ui">View</span> menu (Search also with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd>); they then stay at the end of the bar for the rest of the session.</p>
+<p>Click the icon of the current view again to collapse the side bar and give the main area the full width.</p>
+
+<h3 id="main-area">Side bar and main area</h3>
+<p>Each view has a side bar on the left and tabs in the main area on the right.</p>
+<ul>
+    <li><strong>Sections.</strong> Most side bars are split into collapsible sections, like the Explorer. Drag the dividers to resize them; right-click a section title to hide it. Section-specific buttons (refresh, new, run) sit in the section title and appear when you hover over it.</li>
+    <li><strong>Tabs follow the view.</strong> The main area only shows the tabs that belong to the current view: waveforms in Simulation, layouts in Layout, source files in Explorer, and so on. The other tabs are hidden, not closed; switching back restores them as they were.</li>
+    <li><strong>Automatic switching.</strong> When something brings a tab of another view to the front (a link in a panel, a command, opening a <code>.vcd</code> or <code>.gds</code> from the Explorer), the IDE switches to that view.</li>
+    <li><strong>Fixed tabs.</strong> Some views keep permanent tabs that cannot be closed. You can still drag them into a split, for example to see a chart and a table at the same time.</li>
+</ul>
+
+<h3 id="language">Language</h3>
+<p>The interface is available in English and Simplified Chinese.</p>
+<ol>
+    <li>Click the globe button in the header bar.</li>
+    <li>Choose <span class="ui">English</span> or <span class="ui">简体中文</span>.</li>
+    <li>The page reloads in the chosen language.</li>
+</ol>
+<p>Product names, technical abbreviations, file paths and messages produced by the design tools are not translated.</p>
+
+<h3 id="theme">Light and dark theme</h3>
+<p>Click the sun / moon button in the header bar to switch between the light and the dark theme. Embedded viewers (waveforms, layouts, schematics, charts) follow the theme without reloading. Other themes, including high contrast, are available under <span class="ui">Menu → File → Preferences → Color Theme</span>.</p>
+
+<h3 id="help">Opening this manual</h3>
+<p>There are two ways to open this manual. It always opens in a new browser tab, so the IDE stays as it is. The manual opens in the current display language of the IDE (English or Simplified Chinese); the link at the right of the header bar switches the manual to the other language.</p>
+<ul>
+    <li>Click <span class="ui">?</span> in the header bar.</li>
+    <li>Choose <span class="ui">Menu → Help → Open User Manual</span>.</li>
+</ul>
+
+<h3 id="ai-chat">AI Chat</h3>
+<p>Besides LightningAgent™, the IDE has a general AI Chat panel for questions about the workspace and the toolchain. Open it with the <span class="ui">AI Chat</span> button in the header bar or <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>I</kbd>. Type your question directly; tools that change files or run commands ask for confirmation before they act. If a reply fails with <code>fetch failed</code>, the model server was slow to answer; send the message again.</p>
+
+<h2 id="conventions">Conventions</h2>
+<ul>
+    <li>Labels in <span class="ui">bold</span> are the exact text of a button, section or tab in the English interface.</li>
+    <li>Paths such as <code>runs/&lt;run&gt;/&lt;stage&gt;/stage.json</code> are relative to the workspace root; words in angle brackets stand for your own names.</li>
+    <li><span class="ui">A → B</span> means: open menu A, then choose B.</li>
+</ul>
+
+<nav class="pager" aria-label="Pages">
+    <a class="next" href="home.html"><small>Next</small>Home</a>
+</nav>
+</main>
+</div>
+<script>(function(){var a=document.querySelector(".lang-link");function s(){a.setAttribute("href",a.getAttribute("href").split("#")[0]+location.hash)}s();addEventListener("hashchange",s)})();</script>
+</body>
+</html>

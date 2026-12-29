@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LightningPDS™ · LightningPhi™ User Manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18.5 10 L10 18.5 L1.5 10 Z"/></svg>LightningPhi™ <span class="sub">User Manual</span></a>
+    <span class="spacer"></span>
+    <a class="home-link" href="index.html">Contents</a>
+    <a class="lang-link" href="zh-cn/pds.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#workflow">Designing device layouts</a></li>
+        <li><a href="#spec">Device list</a></li>
+        <li><a href="#parametric">Template and parameters</a></li>
+        <li><a href="#structure">Layout and Structure</a></li>
+        <li><a href="#chip-frame">Chip frame</a></li>
+        <li><a href="#files">File locations</a></li>
+        <li><a href="#problems">Troubleshooting</a></li>
+    </ul>
+</nav>
+
+<main>
+<h1>LightningPDS™</h1>
+<p class="lead">Photonic design synthesis: choose a parametric template for a photonic device, set its parameters, then generate and inspect its layout.</p>
+
+<h2 id="overview">Overview</h2>
+<p>LightningPDS™ (ring resonator icon) performs photonic design synthesis (PDS). It lists the photonic devices of the workspace, lets you choose a parametric template for each device, and generates layout data (Graphic Data System II, GDSII, file extension <code>.gds</code>).</p>
+<table>
+    <tr><th>Side bar section</th><th>Main area tab</th></tr>
+    <tr><td>Device list: devices and their state</td><td><span class="ui">Design Region</span>: template and parameters</td></tr>
+    <tr><td><span class="ui">Solvers</span>: generation method of the selected device</td><td><span class="ui">Structure</span>: the generated device layout</td></tr>
+    <tr><td><span class="ui">Runs</span>: build record of the selected device</td><td></td></tr>
+</table>
+<p>The product supports the <span class="ui">gdsfactory parametric</span> solver with the gdsfactory generic process design kit (PDK).</p>
+
+<h2 id="workflow">Designing device layouts</h2>
+<ol>
+    <li><strong>Open LightningPDS™.</strong> Click the LightningPDS™ icon in the navigation bar. The devices appear in the device list; to add a device, click + in the section title, choose a template and enter a <span class="ui">device name</span> (letters, digits, <code>_ . -</code>, starting with a letter).</li>
+    <li><strong>Select a device.</strong> Click a device in the list.</li>
+    <li><strong>Check template and parameters.</strong> In the <span class="ui">Design Region</span> tab, check the <span class="ui">template</span> and set radius, gap and other parameters.</li>
+    <li><strong>Generate GDS.</strong> Click <span class="ui">Generate layout</span>. The main area switches to the <span class="ui">Structure</span> tab.</li>
+    <li><strong>Inspect the layout.</strong> Check shapes, size and ports in <span class="ui">Structure</span>; click <span class="ui">Open in Layout</span> to view the same file in the <a href="layout.html">Layout</a> view.</li>
+</ol>
+<p><strong>Ready and next:</strong> the layout of a device is ready when its row shows <em>done</em> and the <span class="ui">Structure</span> tab shows the layout, ports and build time. Click <span class="ui">Open in Layout</span> to go to the Layout view. Repeat steps 2 to 5 for the other devices.</p>
+<p>Layouts generated from the PDS templates are written to <code>devices/&lt;device&gt;/result/</code>.</p>
+<p><strong>Ring shape.</strong> In the layout-generation engine a ring consists of two half circles and two straight coupling sections; the length of the straight section is called Lx. With Lx equal to 0 the ring is a circle, with Lx above 0 it is a racetrack.</p>
+
+<h2 id="spec">Device list</h2>
+<p>The device list is a tree: when the workspace holds PIC spec files, each spec is a root and its devices are branches; devices that belong to no spec are listed under <span class="ui">Other devices</span>.</p>
+<ul>
+    <li>Specs come from <code>pic/spec/</code> in the workspace.</li>
+    <li>Click a device to select it; the arrow keys move the selection. All tabs follow the selected device.</li>
+    <li>The end of each row shows the state:
+        <table>
+            <tr><th>State</th><th>Meaning</th></tr>
+            <tr><td>parametric</td><td>No layout generated yet.</td></tr>
+            <tr><td><em>building</em></td><td>The layout is being generated.</td></tr>
+            <tr><td><em>done</em></td><td>A layout exists.</td></tr>
+            <tr><td><em>stale</em></td><td>Parameters changed after the layout was generated; generate again.</td></tr>
+            <tr><td><em>failed</em></td><td>Generation failed; hover for the error.</td></tr>
+        </table>
+    </li>
+    <li>The ▶ on a row (<span class="ui">Generate the layout</span>) generates with the current parameters.</li>
+    <li>To add a device, click + in the section title, choose a template and enter a <span class="ui">device name</span> (letters, digits, <code>_ . -</code>, starting with a letter).</li>
+</ul>
+
+<h2 id="parametric">Template and parameters</h2>
+<p>The <span class="ui">Design Region</span> tab shows the <span class="ui">template</span> of the device and its parameters. Devices that come from a spec have a template preselected, for example <code>ring_double</code> for a ring.</p>
+<ul>
+    <li>A parameter is saved when you leave its field. <span class="ui">reset</span> restores the default.</li>
+    <li>Changing the template clears the edited parameters.</li>
+    <li><span class="ui">Generate layout</span> writes the GDS file; on failure the error is shown below the button.</li>
+</ul>
+
+<h2 id="structure">Layout and Structure</h2>
+<p>The <span class="ui">Structure</span> tab previews the device layout with the same viewer as the Layout view, and shows size, ports and build time.</p>
+<ul>
+    <li><span class="ui">Generate</span> / <span class="ui">Regenerate</span> builds the layout with the current parameters.</li>
+    <li><span class="ui">Open in Layout</span> opens the same file in the Layout view. Design rule check (DRC) and layout versus schematic (LVS) apply to PDKs that come with rule files.</li>
+    <li>The <code>&lt;device&gt;.json</code> link opens the result summary.</li>
+</ul>
+
+<h2 id="chip-frame">Chip frame</h2>
+<p>The <span class="ui">Chip frame</span> tab places SiEPIC EBeam library devices and a grating coupler array inside the chip frame of the EBeam process (frame size and coupler pitch are read-only). <span class="ui">Build and check</span> verifies that nothing leaves the frame or overlaps and that the pitch is right; violations are listed and nothing is written unless you choose <span class="ui">Build anyway</span>. The result is <code>floorplan/&lt;chip&gt;.json</code> and <code>.gds</code>, which <span class="ui">Open in Layout</span> shows. Waveguides are not routed.</p>
+
+<h2 id="files">File locations</h2>
+<table>
+    <tr><th>File</th><th>Location</th></tr>
+    <tr><td>PIC spec</td><td><code>pic/spec/&lt;name&gt;.pic.json</code></td></tr>
+    <tr><td>Design task (template, parameters)</td><td><code>pic/devices/&lt;device&gt;/task.json</code></td></tr>
+    <tr><td>Layout, layer colours, summary</td><td><code>.gds</code>, <code>.lyp</code>, <code>.json</code> under <code>pic/devices/&lt;device&gt;/result/</code></td></tr>
+</table>
+
+<h2 id="problems">Troubleshooting</h2>
+<dl>
+    <dt>“No PIC spec yet.”</dt>
+    <dd>Put a spec in <code>pic/spec/</code>, add a device from a template with +, or generate the <span class="ui">Optical · microring resonator</span> example on <a href="home.html#examples">Home</a>, which adds the device <code>example_ring</code>.</dd>
+    <dt>The template list is empty, or generation fails.</dt>
+    <dd>Read the error shown in the interface; contact your administrator when the layout tool is unavailable.</dd>
+</dl>
+
+<nav class="pager" aria-label="Pages">
+    <a href="agent.html"><small>Previous</small>LightningAgent</a>
+    <a class="next" href="schematic.html"><small>Next</small>Schematic</a>
+</nav>
+</main>
+</div>
+<script>(function(){var a=document.querySelector(".lang-link");function s(){a.setAttribute("href",a.getAttribute("href").split("#")[0]+location.hash)}s();addEventListener("hashchange",s)})();</script>
+</body>
+</html>

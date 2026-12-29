@@ -1,0 +1,15 @@
+{
+ "allowed": ["MIT", "MIT-CMU", "BSD", "BSD-2-Clause", "BSD-3-Clause", "0BSD", "Apache-2.0", "ISC", "ISC license", "PSF-2.0", "PSFL", "Python-2.0", "Zlib", "CC0-1.0", "Unlicense", "BlueOak-1.0.0", "MIT-0", "Apache-2.0 WITH LLVM-exception", "BSD 3-clause", "BSD 3-Clause License", "ISC License"],
+ "reviewed": {
+  "klayout": {"license": "GPL-3.0-or-later", "reason": "强 copyleft。不随本仓库分发：仓库内不含其二进制与源码；由安装脚本从上游取得（系统包 apt、Python 绑定经 PyPI 装进 venv）。版图 / DRC 以独立子进程或 Python 绑定调用。使用者自行安装并以独立进程 / 绑定调用，项目已接受该使用方式"},
+  "colorcet": {"license": "CC-BY-4.0", "reason": "色表数据，署名即可；仅作传递依赖安装，不随本仓分发"},
+  "gdsfactory": {"license": null, "reason": "包元数据未写许可证字段（此处 null 表示扫描器读不到）；包内 LICENSE 为 MIT（PsiQuantum）"},
+  "kfactory": {"license": null, "reason": "包元数据未写许可证字段（此处 null 表示扫描器读不到）；包内 LICENSE 为 MIT（PsiQuantum）"},
+  "kfnetlist": {"license": null, "reason": "包元数据未写许可证字段（此处 null 表示扫描器读不到）；包内 LICENSE 为 Apache-2.0 全文"},
+  "pyglet": {"license": null, "reason": "包元数据未写许可证字段（此处 null 表示扫描器读不到）；包内 LICENSE 为 BSD-3-Clause 条款（pyglet contributors）"},
+  "orjson": {"license": "MPL-2.0 AND (Apache-2.0 OR MIT)", "reason": "文件级弱 copyleft；只作依赖使用，不修改"},
+  "pygit2": {"license": "GPLv2 with linking exception", "reason": "GPL-2.0 加 libgit2 链接例外；经 gdsfactory 依赖链引入，项目代码不 import；不随本仓库分发，由安装脚本从 PyPI 取得。法务结论待负责人确认"},
+  "certifi": {"license": "MPL-2.0", "reason": "文件级弱 copyleft；只作依赖使用，不修改"},
+  "tqdm": {"license": "MPL-2.0 AND MIT", "reason": "文件级弱 copyleft；只作依赖使用，不修改"}
+ }
+}

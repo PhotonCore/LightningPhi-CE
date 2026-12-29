@@ -1,0 +1,14 @@
+{
+  "lightningflow/header/chat": "AI 聊天",
+  "lightningflow/header/darkTheme": "切换到深色主题",
+  "lightningflow/header/hideChat": "隐藏 AI 聊天",
+  "lightningflow/header/language": "界面语言：{0}",
+  "lightningflow/header/lightTheme": "切换到浅色主题",
+  "lightningflow/header/manual": "用户手册",
+  "lightningflow/header/menu": "菜单",
+  "lightningflow/header/notIsolated": "本机模式 · 不隔离",
+  "lightningflow/header/notIsolatedHint": "本机模式：IDE 直接以你的用户权限运行在这台机器上，源码、文件和进程都没有隔离。不要暴露到网络。",
+  "lightningflow/header/openManual": "打开用户手册",
+  "lightningflow/header/pickLanguage": "界面语言",
+  "lightningflow/header/theme": "主题"
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "pdk_layer_maps/1",
+  "note": "One layer mapping plus minimum feature / spacing constraints per PDK (design docs/design/pdk-selection-and-siepic.md section 5.3). Templates and solvers use only logical layer names (WG, SLAB90, HEATER, ...); layer numbers and rule values are looked up here per PDK, so the code does not fork. A logical layer with a null value in layers means the process has no such layer, and a template that needs it must refuse and say so. rules: layer -> [min width, min spacing] (um); a value of \"task\" takes the task's constraints.min_feature_nm. The generic rules are this repository's conservative assumptions, not foundry rules; the siepic-ebeam rules are taken one by one from SiEPIC_EBeam_DRC.lydrc (the tests check them item by item).",
+  "pdks": {
+    "generic": {
+      "description": "Generic 220 nm SOI theoretical-model process (gdsfactory generic layer numbers)",
+      "layers": {
+        "WG": [1, 0], "SLAB90": [3, 0], "N": [20, 0], "P": [21, 0], "PP": [23, 0], "NPP": [24, 0],
+        "VIAC": [40, 0], "M1": [41, 0], "VIA1": [44, 0], "M2": [45, 0], "HEATER": [47, 0],
+        "PINREC": [1, 10], "DEVREC": [68, 0], "FLOORPLAN": [64, 0], "TEXT": [66, 0], "DEEPTRENCH": [4, 0]
+      },
+      "rules": {
+        "WG": "task", "SLAB90": "task", "N": "task", "P": "task", "PP": "task", "NPP": "task",
+        "M1": [0.4, 0.4], "M2": [0.5, 0.5], "HEATER": [0.4, 0.4], "VIAC": [0.28, 0.28], "VIA1": [0.28, 0.28]
+      },
+      "pair_rules": [],
+      "source": {"kind": "assumption", "ref": "gdsfactory generic PDK layer numbers; the rules are conservative assumptions"}
+    },
+    "siepic-ebeam": {
+      "description": "SiEPIC EBeam (220 nm SOI, e-beam lithography; passive + thermal tuning, no PN modulators or detectors)",
+      "layers": {
+        "WG": [1, 0], "SLAB90": [2, 0], "SIN": [4, 0], "OXIDE_OPEN": [6, 0], "N": [20, 0], "NPP": [24, 0], "VIAC": [40, 0],
+        "HEATER": [11, 0], "M2": [12, 0], "M_OPEN": [13, 0],
+        "P": null, "PP": null, "M1": null, "VIA1": null,
+        "PINREC": [1, 10], "PINRECM": [1, 11], "DEVREC": [68, 0], "FBRTGT": [81, 0], "BLACKBOX": [998, 0],
+        "FLOORPLAN": [99, 0], "TEXT": [10, 0], "DEEPTRENCH": [201, 0], "ISOTRENCH": [203, 0], "KEEPOUT": [202, 0],
+        "DICING": [210, 0], "CHIP_AREA": [290, 0], "SEM": [200, 0], "ERRORS": [999, 0], "LUMERICAL": [733, 0],
+        "WG_ALL": [1, 99], "SI_LITHO193": [1, 69]
+      },
+      "rules": {
+        "WG": [0.06, 0.07], "SIN": [0.12, 0.12], "HEATER": [3.0, 3.0], "M2": [5.0, 8.0], "M_OPEN": [10.0, 10.0],
+        "SLAB90": null, "N": null, "NPP": null, "VIAC": null
+      },
+      "pair_rules": [
+        {"rule": "M2_M1_overlap", "kind": "overlap", "a": "M2", "b": "HEATER", "min_um": 3.0},
+        {"rule": "DT_Metal_separation", "kind": "separation", "a": "DEEPTRENCH", "b": "M2", "min_um": 20.0}
+      ],
+      "unenforced": {
+        "layers": ["SLAB90", "N", "NPP", "VIAC"],
+        "why": "These layers are defined in the lyp, but the corresponding rules in SiEPIC_EBeam_DRC.lydrc are commented out and DRC does not check them, so no rule values are given here"
+      },
+      "aliases": {"M1": "EBeam 11/0 is M1_heater (metal and heater share one layer); the logical layer is HEATER; M1 / VIA1 / P / PP do not exist in this process"},
+      "excluded_layers": {"131/155": "Laser (a vendor black-box layer of unknown origin, not included)"},
+      "source": {"kind": "pdk_files", "pdk_id": "siepic-ebeam", "drc": "drc/SiEPIC_EBeam_DRC.lydrc", "lyp": "EBeam.lyp"}
+    }
+  }
+}

@@ -1,0 +1,5 @@
+* VCVS has no schematic symbol
+.subckt vcvs_amp in out vdd vss
+E1 out vss in vss 2
+R1 out vss 1k
+.ends vcvs_amp

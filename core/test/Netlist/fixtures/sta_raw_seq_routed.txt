@@ -1,0 +1,432 @@
+@@METRIC setup_worst_slack 7.417607
+@@METRIC setup_tns 0.000000
+@@METRIC hold_worst_slack 0.272210
+@@METRIC hold_tns 0.000000
+@@CLOCK clk_ref 10.000000 7.417607 0.352582
+@@CLOCK clk_bk 10.000000 8.141982 0.349134
+@@PATHS setup
+Startpoint: u.r2$_DFF_PN0_ (rising edge-triggered flip-flop clocked by clk_ref)
+Endpoint: u.u_core.state[0]$_DFF_PN1_
+          (recovery check against rising-edge clock clk_ref)
+Path Group: asynchronous
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_ref (rise edge)
+   0.286    0.286   clock network delay (propagated)
+   0.000    0.286 ^ u.r2$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.326    0.612 ^ u.r2$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.416    1.028 ^ place22/X (sky130_fd_sc_hd__buf_4)
+   0.017    1.045 ^ u.u_core.state[0]$_DFF_PN1_/SET_B (sky130_fd_sc_hd__dfstp_2)
+            1.045   data arrival time
+
+  10.000   10.000   clock clk_ref (rise edge)
+   0.286   10.286   clock network delay (propagated)
+   0.000   10.286   clock reconvergence pessimism
+           10.286 ^ u.u_core.state[0]$_DFF_PN1_/CLK (sky130_fd_sc_hd__dfstp_2)
+   0.102   10.388   library recovery time
+           10.388   data required time
+-----------------------------------------------------------
+           10.388   data required time
+           -1.045   data arrival time
+-----------------------------------------------------------
+            9.343   slack (MET)
+
+
+Startpoint: u.r2$_DFF_PN0_ (rising edge-triggered flip-flop clocked by clk_ref)
+Endpoint: u.u_core.cnt[3]$_DFFE_PN0P_
+          (recovery check against rising-edge clock clk_ref)
+Path Group: asynchronous
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_ref (rise edge)
+   0.286    0.286   clock network delay (propagated)
+   0.000    0.286 ^ u.r2$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.326    0.612 ^ u.r2$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.416    1.028 ^ place22/X (sky130_fd_sc_hd__buf_4)
+   0.018    1.046 ^ u.u_core.cnt[3]$_DFFE_PN0P_/RESET_B (sky130_fd_sc_hd__dfrtp_1)
+            1.046   data arrival time
+
+  10.000   10.000   clock clk_ref (rise edge)
+   0.284   10.284   clock network delay (propagated)
+   0.000   10.284   clock reconvergence pessimism
+           10.284 ^ u.u_core.cnt[3]$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.125   10.409   library recovery time
+           10.409   data required time
+-----------------------------------------------------------
+           10.409   data required time
+           -1.046   data arrival time
+-----------------------------------------------------------
+            9.363   slack (MET)
+
+
+Startpoint: u.u_bk.en_bk[2]$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_bk)
+Endpoint: u.u_bk.en_bk[0]$_DFFE_PN0P_
+          (rising edge-triggered flip-flop clocked by clk_bk)
+Path Group: clk_bk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_bk (rise edge)
+   0.289    0.289   clock network delay (propagated)
+   0.000    0.289 ^ u.u_bk.en_bk[2]$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.439    0.728 v u.u_bk.en_bk[2]$_DFFE_PN0P_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.538    1.266 ^ _354_/Y (sky130_fd_sc_hd__nor4_1)
+   0.144    1.410 v _356_/Y (sky130_fd_sc_hd__o21ai_1)
+   0.190    1.600 v _357_/X (sky130_fd_sc_hd__o211a_1)
+   0.213    1.813 v _358_/X (sky130_fd_sc_hd__and2b_1)
+   0.230    2.042 v _367_/X (sky130_fd_sc_hd__a22o_1)
+   0.000    2.042 v u.u_bk.en_bk[0]$_DFFE_PN0P_/D (sky130_fd_sc_hd__dfrtp_1)
+            2.042   data arrival time
+
+  10.000   10.000   clock clk_bk (rise edge)
+   0.289   10.289   clock network delay (propagated)
+   0.000   10.289   clock reconvergence pessimism
+           10.289 ^ u.u_bk.en_bk[0]$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
+  -0.105   10.184   library setup time
+           10.184   data required time
+-----------------------------------------------------------
+           10.184   data required time
+           -2.042   data arrival time
+-----------------------------------------------------------
+            8.142   slack (MET)
+
+
+Startpoint: u.u_bk.en_bk[2]$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_bk)
+Endpoint: u.u_bk.en_bk[1]$_DFFE_PN0P_
+          (rising edge-triggered flip-flop clocked by clk_bk)
+Path Group: clk_bk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_bk (rise edge)
+   0.289    0.289   clock network delay (propagated)
+   0.000    0.289 ^ u.u_bk.en_bk[2]$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.439    0.728 v u.u_bk.en_bk[2]$_DFFE_PN0P_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.538    1.266 ^ _354_/Y (sky130_fd_sc_hd__nor4_1)
+   0.144    1.410 v _356_/Y (sky130_fd_sc_hd__o21ai_1)
+   0.190    1.600 v _357_/X (sky130_fd_sc_hd__o211a_1)
+   0.213    1.813 v _358_/X (sky130_fd_sc_hd__and2b_1)
+   0.230    2.042 v _364_/X (sky130_fd_sc_hd__a22o_1)
+   0.000    2.042 v u.u_bk.en_bk[1]$_DFFE_PN0P_/D (sky130_fd_sc_hd__dfrtp_1)
+            2.042   data arrival time
+
+  10.000   10.000   clock clk_bk (rise edge)
+   0.289   10.289   clock network delay (propagated)
+   0.000   10.289   clock reconvergence pessimism
+           10.289 ^ u.u_bk.en_bk[1]$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
+  -0.104   10.185   library setup time
+           10.185   data required time
+-----------------------------------------------------------
+           10.185   data required time
+           -2.042   data arrival time
+-----------------------------------------------------------
+            8.143   slack (MET)
+
+
+Startpoint: u.u_core.mask_q[0]$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_ref)
+Endpoint: u.u_core.up_ok$_DFFE_PN0P_
+          (rising edge-triggered flip-flop clocked by clk_ref)
+Path Group: clk_ref
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_ref (rise edge)
+   0.290    0.290   clock network delay (propagated)
+   0.000    0.290 ^ u.u_core.mask_q[0]$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.436    0.726 v u.u_core.mask_q[0]$_DFFE_PN0P_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.492    1.218 v _490_/SUM (sky130_fd_sc_hd__fa_1)
+   0.195    1.412 v _494_/COUT (sky130_fd_sc_hd__ha_1)
+   0.188    1.601 v _506_/COUT (sky130_fd_sc_hd__ha_1)
+   0.092    1.692 ^ _269_/Y (sky130_fd_sc_hd__inv_1)
+   0.070    1.762 v _270_/Y (sky130_fd_sc_hd__nor2_1)
+   0.262    2.024 ^ _495_/SUM (sky130_fd_sc_hd__ha_1)
+   0.094    2.118 ^ _461_/Y (sky130_fd_sc_hd__nand2b_1)
+   0.061    2.179 v _462_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.250    2.429 ^ _464_/Y (sky130_fd_sc_hd__o2111ai_1)
+   0.140    2.569 v _465_/Y (sky130_fd_sc_hd__nand3_1)
+   0.214    2.783 ^ _489_/Y (sky130_fd_sc_hd__o31ai_1)
+   0.000    2.783 ^ u.u_core.up_ok$_DFFE_PN0P_/D (sky130_fd_sc_hd__dfrtp_1)
+            2.783   data arrival time
+
+  10.000   10.000   clock clk_ref (rise edge)
+   0.286   10.286   clock network delay (propagated)
+   0.000   10.286   clock reconvergence pessimism
+           10.286 ^ u.u_core.up_ok$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
+  -0.086   10.201   library setup time
+           10.201   data required time
+-----------------------------------------------------------
+           10.201   data required time
+           -2.783   data arrival time
+-----------------------------------------------------------
+            7.418   slack (MET)
+
+
+Startpoint: u.u_core.mask_q[0]$_DFFE_PN0P_
+            (rising edge-triggered flip-flop clocked by clk_ref)
+Endpoint: u.u_core.state[2]$_DFF_PN0_
+          (rising edge-triggered flip-flop clocked by clk_ref)
+Path Group: clk_ref
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_ref (rise edge)
+   0.290    0.290   clock network delay (propagated)
+   0.000    0.290 ^ u.u_core.mask_q[0]$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.436    0.726 v u.u_core.mask_q[0]$_DFFE_PN0P_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.492    1.218 v _490_/SUM (sky130_fd_sc_hd__fa_1)
+   0.195    1.412 v _494_/COUT (sky130_fd_sc_hd__ha_1)
+   0.188    1.601 v _506_/COUT (sky130_fd_sc_hd__ha_1)
+   0.092    1.692 ^ _269_/Y (sky130_fd_sc_hd__inv_1)
+   0.070    1.762 v _270_/Y (sky130_fd_sc_hd__nor2_1)
+   0.262    2.024 ^ _495_/SUM (sky130_fd_sc_hd__ha_1)
+   0.094    2.118 ^ _461_/Y (sky130_fd_sc_hd__nand2b_1)
+   0.061    2.179 v _462_/Y (sky130_fd_sc_hd__a21oi_1)
+   0.250    2.429 ^ _464_/Y (sky130_fd_sc_hd__o2111ai_1)
+   0.140    2.569 v _465_/Y (sky130_fd_sc_hd__nand3_1)
+   0.195    2.764 ^ _466_/Y (sky130_fd_sc_hd__a21boi_0)
+   0.000    2.764 ^ u.u_core.state[2]$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
+            2.764   data arrival time
+
+  10.000   10.000   clock clk_ref (rise edge)
+   0.290   10.290   clock network delay (propagated)
+   0.000   10.290   clock reconvergence pessimism
+           10.290 ^ u.u_core.state[2]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+  -0.074   10.216   library setup time
+           10.216   data required time
+-----------------------------------------------------------
+           10.216   data required time
+           -2.764   data arrival time
+-----------------------------------------------------------
+            7.451   slack (MET)
+
+
+
+@@END
+@@PATHS hold
+Startpoint: u.u_bk.q2$_DFF_PN0_
+            (rising edge-triggered flip-flop clocked by clk_bk)
+Endpoint: u.u_bk.en_bk[3]$_DFFE_PN0P_
+          (removal check against rising-edge clock clk_bk)
+Path Group: asynchronous
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_bk (rise edge)
+   0.282    0.282   clock network delay (propagated)
+   0.000    0.282 ^ u.u_bk.q2$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.325    0.607 ^ u.u_bk.q2$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.381    0.987 ^ place21/X (sky130_fd_sc_hd__buf_4)
+   0.008    0.995 ^ u.u_bk.en_bk[3]$_DFFE_PN0P_/RESET_B (sky130_fd_sc_hd__dfrtp_1)
+            0.995   data arrival time
+
+   0.000    0.000   clock clk_bk (rise edge)
+   0.289    0.289   clock network delay (propagated)
+   0.000    0.289   clock reconvergence pessimism
+            0.289 ^ u.u_bk.en_bk[3]$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.434    0.723   library removal time
+            0.723   data required time
+-----------------------------------------------------------
+            0.723   data required time
+           -0.995   data arrival time
+-----------------------------------------------------------
+            0.272   slack (MET)
+
+
+Startpoint: u.u_bk.q2$_DFF_PN0_
+            (rising edge-triggered flip-flop clocked by clk_bk)
+Endpoint: u.u_bk.en_bk[2]$_DFFE_PN0P_
+          (removal check against rising-edge clock clk_bk)
+Path Group: asynchronous
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_bk (rise edge)
+   0.282    0.282   clock network delay (propagated)
+   0.000    0.282 ^ u.u_bk.q2$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.325    0.607 ^ u.u_bk.q2$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.381    0.987 ^ place21/X (sky130_fd_sc_hd__buf_4)
+   0.009    0.996 ^ u.u_bk.en_bk[2]$_DFFE_PN0P_/RESET_B (sky130_fd_sc_hd__dfrtp_1)
+            0.996   data arrival time
+
+   0.000    0.000   clock clk_bk (rise edge)
+   0.289    0.289   clock network delay (propagated)
+   0.000    0.289   clock reconvergence pessimism
+            0.289 ^ u.u_bk.en_bk[2]$_DFFE_PN0P_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.434    0.723   library removal time
+            0.723   data required time
+-----------------------------------------------------------
+            0.723   data required time
+           -0.996   data arrival time
+-----------------------------------------------------------
+            0.273   slack (MET)
+
+
+Startpoint: u.u_bk.b_s1$_DFF_PN0_
+            (rising edge-triggered flip-flop clocked by clk_bk)
+Endpoint: u.u_bk.b_s2$_DFF_PN0_
+          (rising edge-triggered flip-flop clocked by clk_bk)
+Path Group: clk_bk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_bk (rise edge)
+   0.282    0.282   clock network delay (propagated)
+   0.000    0.282 ^ u.u_bk.b_s1$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.318    0.600 ^ u.u_bk.b_s1$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.000    0.600 ^ u.u_bk.b_s2$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
+            0.600   data arrival time
+
+   0.000    0.000   clock clk_bk (rise edge)
+   0.281    0.281   clock network delay (propagated)
+   0.000    0.281   clock reconvergence pessimism
+            0.281 ^ u.u_bk.b_s2$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+  -0.031    0.250   library hold time
+            0.250   data required time
+-----------------------------------------------------------
+            0.250   data required time
+           -0.600   data arrival time
+-----------------------------------------------------------
+            0.349   slack (MET)
+
+
+Startpoint: u.u_bk.q1$_DFF_PN0_
+            (rising edge-triggered flip-flop clocked by clk_bk)
+Endpoint: u.u_bk.q2$_DFF_PN0_
+          (rising edge-triggered flip-flop clocked by clk_bk)
+Path Group: clk_bk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_bk (rise edge)
+   0.282    0.282   clock network delay (propagated)
+   0.000    0.282 ^ u.u_bk.q1$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.320    0.601 ^ u.u_bk.q1$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.000    0.601 ^ u.u_bk.q2$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
+            0.601   data arrival time
+
+   0.000    0.000   clock clk_bk (rise edge)
+   0.282    0.282   clock network delay (propagated)
+   0.000    0.282   clock reconvergence pessimism
+            0.282 ^ u.u_bk.q2$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+  -0.031    0.250   library hold time
+            0.250   data required time
+-----------------------------------------------------------
+            0.250   data required time
+           -0.601   data arrival time
+-----------------------------------------------------------
+            0.351   slack (MET)
+
+
+Startpoint: u.u_sync_mask.s1[2]$_DFF_PN0_
+            (rising edge-triggered flip-flop clocked by clk_ref)
+Endpoint: u.u_sync_mask.s2[2]$_DFF_PN0_
+          (rising edge-triggered flip-flop clocked by clk_ref)
+Path Group: clk_ref
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_ref (rise edge)
+   0.287    0.287   clock network delay (propagated)
+   0.000    0.287 ^ u.u_sync_mask.s1[2]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.323    0.611 ^ u.u_sync_mask.s1[2]$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.000    0.611 ^ u.u_sync_mask.s2[2]$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
+            0.611   data arrival time
+
+   0.000    0.000   clock clk_ref (rise edge)
+   0.287    0.287   clock network delay (propagated)
+   0.000    0.287   clock reconvergence pessimism
+            0.287 ^ u.u_sync_mask.s2[2]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+  -0.029    0.258   library hold time
+            0.258   data required time
+-----------------------------------------------------------
+            0.258   data required time
+           -0.611   data arrival time
+-----------------------------------------------------------
+            0.353   slack (MET)
+
+
+Startpoint: u.u_sync_mask.s1[3]$_DFF_PN0_
+            (rising edge-triggered flip-flop clocked by clk_ref)
+Endpoint: u.u_sync_mask.s2[3]$_DFF_PN0_
+          (rising edge-triggered flip-flop clocked by clk_ref)
+Path Group: clk_ref
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk_ref (rise edge)
+   0.287    0.287   clock network delay (propagated)
+   0.000    0.287 ^ u.u_sync_mask.s1[3]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+   0.324    0.611 ^ u.u_sync_mask.s1[3]$_DFF_PN0_/Q (sky130_fd_sc_hd__dfrtp_1)
+   0.000    0.611 ^ u.u_sync_mask.s2[3]$_DFF_PN0_/D (sky130_fd_sc_hd__dfrtp_1)
+            0.611   data arrival time
+
+   0.000    0.000   clock clk_ref (rise edge)
+   0.287    0.287   clock network delay (propagated)
+   0.000    0.287   clock reconvergence pessimism
+            0.287 ^ u.u_sync_mask.s2[3]$_DFF_PN0_/CLK (sky130_fd_sc_hd__dfrtp_1)
+  -0.029    0.258   library hold time
+            0.258   data required time
+-----------------------------------------------------------
+            0.258   data required time
+           -0.611   data arrival time
+-----------------------------------------------------------
+            0.353   slack (MET)
+
+
+
+@@END
+@@COORD u.r2$_DFF_PN0_ 58.4200 10.8800 67.6200 13.6000
+@@COORD place22 67.6200 10.8800 70.3800 13.6000
+@@COORD u.u_core.state[0]$_DFF_PN1_ 59.3400 46.2400 69.0000 48.9600
+@@COORD u.u_core.cnt[3]$_DFFE_PN0P_ 10.1200 43.5200 19.3200 46.2400
+@@COORD u.u_bk.en_bk[2]$_DFFE_PN0P_ 69.0000 65.2800 78.2000 68.0000
+@@COORD _354_ 73.1400 78.8800 75.4400 81.6000
+@@COORD _356_ 78.2000 62.5600 80.0400 65.2800
+@@COORD _357_ 75.4400 57.1200 79.1200 59.8400
+@@COORD _358_ 70.3800 70.7200 73.1400 73.4400
+@@COORD _367_ 66.2400 81.6000 69.4600 84.3200
+@@COORD u.u_bk.en_bk[0]$_DFFE_PN0P_ 67.1600 76.1600 76.3600 78.8800
+@@COORD _364_ 68.0800 84.3200 71.3000 87.0400
+@@COORD u.u_bk.en_bk[1]$_DFFE_PN0P_ 66.7000 87.0400 75.9000 89.7600
+@@COORD u.u_core.mask_q[0]$_DFFE_PN0P_ 30.3600 81.6000 39.5600 84.3200
+@@COORD _490_ 26.6800 68.0000 34.0400 70.7200
+@@COORD _494_ 34.9600 65.2800 39.5600 68.0000
+@@COORD _506_ 30.3600 65.2800 34.9600 68.0000
+@@COORD _269_ 34.0400 62.5600 35.4200 65.2800
+@@COORD _270_ 34.9600 59.8400 36.3400 62.5600
+@@COORD _495_ 30.3600 57.1200 34.9600 59.8400
+@@COORD _461_ 30.3600 54.4000 32.6600 57.1200
+@@COORD _462_ 28.0600 59.8400 29.9000 62.5600
+@@COORD _464_ 24.3800 57.1200 27.6000 59.8400
+@@COORD _465_ 46.4600 54.4000 48.3000 57.1200
+@@COORD _489_ 52.4400 51.6800 55.2000 54.4000
+@@COORD u.u_core.up_ok$_DFFE_PN0P_ 55.2000 51.6800 64.4000 54.4000
+@@COORD _466_ 49.6800 57.1200 52.4400 59.8400
+@@COORD u.u_core.state[2]$_DFF_PN0_ 48.3000 54.4000 57.5000 57.1200
+@@COORD u.u_bk.q2$_DFF_PN0_ 62.1000 16.3200 71.3000 19.0400
+@@COORD place21 71.3000 21.7600 74.0600 24.4800
+@@COORD u.u_bk.en_bk[3]$_DFFE_PN0P_ 66.2400 54.4000 75.4400 57.1200
+@@COORD u.u_bk.b_s1$_DFF_PN0_ 59.3400 43.5200 68.5400 46.2400
+@@COORD u.u_bk.b_s2$_DFF_PN0_ 68.5400 43.5200 77.7400 46.2400
+@@COORD u.u_bk.q1$_DFF_PN0_ 57.0400 13.6000 66.2400 16.3200
+@@COORD u.u_sync_mask.s1[2]$_DFF_PN0_ 2.7600 73.4400 11.9600 76.1600
+@@COORD u.u_sync_mask.s2[2]$_DFF_PN0_ 9.6600 70.7200 18.8600 73.4400
+@@COORD u.u_sync_mask.s1[3]$_DFF_PN0_ 2.3000 68.0000 11.5000 70.7200
+@@COORD u.u_sync_mask.s2[3]$_DFF_PN0_ 8.2800 65.2800 17.4800 68.0000

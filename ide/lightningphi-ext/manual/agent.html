@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LightningAgent™ · LightningPhi™ User Manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18.5 10 L10 18.5 L1.5 10 Z"/></svg>LightningPhi™ <span class="sub">User Manual</span></a>
+    <span class="spacer"></span>
+    <a class="home-link" href="index.html">Contents</a>
+    <a class="lang-link" href="zh-cn/agent.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <!--lf-or:agent-model-toc--><li><a href="#model">Connect a model</a></li>
+        <!--/lf-or:agent-model-toc--><li><a href="#sessions">Sessions</a></li>
+        <li><a href="#chat">Chatting with LightningAgent™</a></li>
+        <li><a href="#proposals">Accepting proposals</a></li>
+        <li><a href="#requirements">Requirements table</a></li>
+        <!--lf-or:agent-handoff-toc--><!--/lf-or:agent-handoff-toc-->        <li><a href="#plan">Flow plan and execution</a></li>
+        <li><a href="#flow">Flow</a></li>
+        <li><a href="#connected">Connected</a></li>
+        <li><a href="#knowledge">Knowledge sources</a></li>
+        <li><a href="#problems">Troubleshooting</a></li>
+    </ul>
+</nav>
+
+<main>
+<h1>LightningAgent™</h1>
+<p class="lead">Collect the requirements and constraints of a design, confirm them item by item, and use them in the later steps of the flow.</p>
+
+<h2 id="overview">Overview</h2>
+<p>LightningAgent™ is the first step of the flow. You describe the design, the agent asks for details and proposes requirement items, and you accept, edit or reject each one. The result is a structured requirements document that later steps read. This manual uses the design of a microring resonator as its example.</p>
+<p>The view consists of:</p>
+<ul>
+    <li>a side bar with four sections: <span class="ui">Sessions</span>, <span class="ui">Requirements</span>, <span class="ui">Flow</span> and <span class="ui">Connected</span>;</li>
+    <li>a permanent <span class="ui">LightningAgent™</span> tab in the main area, with <span class="ui">Chat</span> on the left and <span class="ui">Requirements</span> on the right. Drag the divider to change the proportion.</li>
+</ul>
+<!--lf-or:agent-model--><p>The general AI chat button of the header bar is hidden in this view; the chat here is dedicated to LightningAgent™. LightningPhi™ CE does not include a language model: you bring an endpoint that speaks the OpenAI chat-completions protocol, your own key and a model name, and enter them in the settings, see <a href="#model">Connect a model</a>. Entering requirements by hand needs no model service.</p><!--/lf-or:agent-model-->
+
+
+<!--lf-or:agent-model-section--><h2 id="model">Connect a model</h2>
+<p>CE does not include a model. Open the gear menu, choose <span class="ui">Settings</span>, search for <code>lightningflow.ai</code> and use the <span class="ui">Endpoints</span> editor of the section <span class="ui">Lightningflow › Ai</span>.</p>
+<ol>
+    <li>Click <span class="ui">Add endpoint</span>.</li>
+    <li>Fill in <span class="ui">Name</span> (a short label that prefixes the model ids), <span class="ui">Base URL</span> (the address that serves <code>&lt;base&gt;/chat/completions</code>), <span class="ui">API key</span> and <span class="ui">Models</span> (the model names, separated by commas).</li>
+    <li>Choose the model in <span class="ui">Default Model</span>. The entries read <code>&lt;endpoint name&gt;/&lt;model&gt;</code>.</li>
+</ol>
+<p>The key is stored in your user settings only and is never written into the workspace. After a change the interface may ask to restart the application; <span class="ui">Cancel</span> keeps the session running. Requirements can be edited by hand without a model.</p>
+<!--/lf-or:agent-model-section-->
+
+<h2 id="sessions">Sessions</h2>
+<p>A session collects the requirements of one design. Each session is stored as <code>requirements/&lt;name&gt;.req.json</code>, with a readable copy <code>requirements/&lt;name&gt;.md</code> that follows the content of the session.</p>
+<p>The selected session is the <em>active session</em>. The IDE remembers it and selects it again the next time the workspace is opened.</p>
+<h3>Creating a session</h3>
+<ol>
+    <li>Hover over the <span class="ui">Sessions</span> title and click <span class="ui">New session</span> (+).</li>
+    <li>Enter a name and press <kbd>Enter</kbd>.</li>
+</ol>
+<p>You can also start a session from <a href="home.html#create">Create new design</a> on the Home page, which sends your description as the first message.</p>
+<h3>Switching, renaming and deleting sessions</h3>
+<ul>
+    <li>Click a session in the <span class="ui">Sessions</span> list to make it the active session. Each session shows its number of open items.</li>
+    <li>Rename a session in the name box at the top of the requirements pane.</li>
+    <li>To delete a session, hover over it and click <span class="ui">Delete session</span> (trash icon). Its <code>.req.json</code> and <code>.md</code> files are deleted as well.</li>
+</ul>
+
+<h2 id="chat">Chatting with LightningAgent™</h2>
+<p>Type in the box at the bottom of the <span class="ui">Chat</span> pane and press <kbd>Enter</kbd>. Each requirements session has its own chat.</p>
+<ul>
+    <li>Describe the device or circuit: its function, operating wavelength band, target figures of merit, size limits and so on.</li>
+    <li>Items that are still undecided are recorded as open questions.</li>
+    <li>Suggested follow-up replies may appear above the input box; click one to send it.</li>
+    <li>Before answering a question about the project, LightningAgent™ searches the <a href="#knowledge">knowledge sources</a> and cites the file and line it used.</li>
+</ul>
+<!--lf-or:agent-quota--><p>Chat requests go to the endpoint you configured, so any usage limit is set by that service. When a request fails, the chat shows the reason.</p><!--/lf-or:agent-quota-->
+<div class="note"><p class="note-title">Caution</p><p>The chat history is not restored after the page is reloaded. Requirement items and the flow plan are stored in the workspace and are kept.</p></div>
+
+<h2 id="proposals">Accepting proposals</h2>
+<p>When the conversation settles a value, LightningAgent™ records it as a <strong>proposed</strong> requirement and shows a card in the chat with the group, name, key, value, previous value (for a change to an existing item) and note. A proposal needs your confirmation.</p>
+<p>Items proposed by the model must quote your own words, and a proposal whose value disagrees with the quote is refused. Items with non-numeric values that cannot be checked automatically are marked <span class="ui">unverified</span>; compare them with the quote before accepting.</p>
+<table>
+    <tr><th>Button</th><th>Result</th></tr>
+    <tr><td><span class="ui">Accept</span></td><td>The item becomes <strong>confirmed</strong>.</td></tr>
+    <tr><td><span class="ui">Edit</span></td><td>Jumps to the row in the requirements table.</td></tr>
+    <tr><td><span class="ui">Reject</span></td><td>A new proposal is removed; a changed item returns to its previous value.</td></tr>
+</table>
+<p>Cards and table stay in step: accepting in one place updates the other.</p>
+
+<h2 id="requirements">Requirements table</h2>
+<p>The <span class="ui">Requirements</span> pane shows the items of the current session by category, followed by <span class="ui">Open questions</span>. Requirements of an optical device usually go into the <span class="ui">Photonic</span> group. The <span class="ui">Requirements</span> section of the side bar shows the same outline; click an item to jump to its row.</p>
+<p>The requirements are stored in seven groups, listed in the table below. In the microring resonator example only the <span class="ui">Photonic</span> group has items; the other groups are empty, and + next to a group title adds an item. <span class="ui">Open questions</span> records quantities that are not decided yet.</p>
+<table>
+    <tr><th>Group</th><th>Contents</th></tr>
+    <tr><td>Workload</td><td>The computation the design runs, given as a workload name from the repository (for digital accelerator designs).</td></tr>
+    <tr><td>Performance</td><td>Speed targets, such as clock frequency or frames per second per core.</td></tr>
+    <tr><td>Area &amp; power</td><td>Upper limits of on-chip memory and logic area and of power.</td></tr>
+    <tr><td>Platform</td><td>Implementation platform parameters, such as process and off-chip memory capacity.</td></tr>
+    <tr><td>Interfaces</td><td>External interfaces and their bandwidth.</td></tr>
+    <tr><td>Photonic</td><td>Requirements of photonic devices, such as operating wavelength, free spectral range, quality factor and insertion loss.</td></tr>
+    <tr><td>Other</td><td>Requirements that belong to none of the groups above.</td></tr>
+</table>
+<h3>Columns</h3>
+<table>
+    <tr><th>Column</th><th>Meaning</th></tr>
+    <tr><td>Status icon</td><td>Confirmed, proposed (not yet confirmed) or open (needed, value not yet decided). Click to cycle.</td></tr>
+    <tr><td>Requirement / key</td><td>Readable name and the key used by the tools, for example <code>wavelength_nm</code>.</td></tr>
+    <tr><td>Comparator</td><td>One of <code>=</code>, <code>&gt;=</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&lt;</code>, <code>≈</code>.</td></tr>
+    <tr><td>Value / unit</td><td>Value and unit. For a proposed change, <em>was …</em> shows the previous value.</td></tr>
+    <tr><td>Quote</td><td>Your own words behind an item proposed in the chat.</td></tr>
+    <tr><td>Note</td><td>Free text.</td></tr>
+    <tr><td>Source</td><td>A robot icon for items proposed in the chat, a person icon for items entered by hand. Hover for the time.</td></tr>
+    <tr><td>Actions</td><td>Accept or reject a proposed row; the trash icon removes the row.</td></tr>
+</table>
+<h3>Editing by hand</h3>
+<ul>
+    <li>Click any cell and type; the change is saved when you leave the cell.</li>
+    <li>Items are normally proposed by the model in the chat (see <a href="#proposals">Accepting proposals</a>). To add one by hand, click + in the group title, choose a key, then fill in the comparator, value and unit; to delete one, click the trash icon of its row.</li>
+    <li>To add an open question, click + next to <span class="ui">Open questions</span>. Click the icon before a question to mark it blocking or non-blocking.</li>
+    <li>The file name link at the top opens <code>.req.json</code>; <code>.md</code> opens the readable copy.</li>
+</ul>
+<p>The items and their number differ from design to design, and items can be added and deleted by hand. Keys and values are checked against the key vocabulary:</p>
+<ul>
+    <li>Choose a key in the searchable list; the name, unit and default comparator are filled in and the input matches the type of the key. A custom key can also be typed; the item is then marked <span class="ui">Custom key, not used by any stage</span>.</li>
+    <li>Values are checked for type and range. A value that is out of range or of the wrong type is reported at once, and an item with an error cannot be set to confirmed.</li>
+    <li>Items that no flow stage uses are marked <span class="ui">Not used by any stage</span>.</li>
+    <li>When a <code>requirements/*.req.json</code> file is edited directly, problems in format or values are listed at the top of the pane.</li>
+</ul>
+<!--lf-or:agent-handoff--><!--/lf-or:agent-handoff--><h2 id="plan">Flow plan and execution</h2>
+<p>Once the requirements are confirmed, you can ask the model in the chat for a flow plan that lists the stages to run, their order and the inputs each step uses. The plan appears under <span class="ui">Flow plan</span> below the requirements table as a read-only list that marks the inputs each step lacks. Submitting a plan only records it. The stages of the flow are <code>siepic_drc</code>, <code>siepic_verify</code>, <code>siepic_netlist</code>, <code>siepic_sim</code>, <code>ring_sweep</code>, <code>param_search</code>, <code>pds_build</code> and <code>sequencer</code>.</p>
+<p>You can also ask the model to start the stages one after another in the same run. After the requirements are confirmed, the example prompt below does this for the microring resonator example. It is given in Chinese, exactly as it was sent.</p>
+<div class="note">
+    <p class="note-title">Example prompt</p>
+    <p lang="zh-CN">需求表我已确认。请按这份需求给出完整的流程计划并提交，然后在同一个运行里按计划逐环节执行：siepic_netlist、siepic_sim、ring_sweep、param_search。需要审批的步骤由我审批。某一步失败时停下并说明原因。全部完成后简要汇总结果。</p>
+</div>
+<ul>
+    <li>every tool call needs a click on <span class="ui">Allow</span>;</li>
+    <li>stages that use remote compute resources, and re-runs that overwrite a successful result, also need <span class="ui">Approve</span> in an approval dialog;</li>
+    <li>execution depends on the model in use; check the parameters of each stage on the run page afterwards.</li>
+</ul>
+<p><strong>Ready and next:</strong> when the stages listed in <a href="#flow">Flow</a> show success, click an entry to open its view and read the result.</p>
+
+<h2 id="flow">Flow</h2>
+<p>The <span class="ui">Flow</span> section of the side bar lists the work started for the active session by run, under <span class="ui">Stage runs</span>. It records runs started from the interface or from the chat.</p>
+<table>
+    <tr><th>Row</th><th>Shows</th><th>Click to</th></tr>
+    <tr><td><span class="ui">Stage runs</span></td><td>The stages started for the session and the run they belong to.</td><td>Open the run in <a href="simulation.html">Simulation</a></td></tr>
+</table>
+<p>A session without downstream runs shows a hint instead.</p>
+
+<h2 id="connected">Connected</h2>
+<p>The <span class="ui">Connected</span> section shows the resources available to LightningAgent™ and their state:</p>
+<table>
+    <tr><th>Row</th><th>Shows</th></tr>
+    <tr><td><span class="ui">Model</span></td><td>The language model used by LightningAgent™ and whether it responds.</td></tr>
+    <tr><td><span class="ui">Skills</span></td><td>The skill folders found for the agent.</td></tr>
+    <tr><td><span class="ui">MCP servers</span></td><td>State and tool count of each tool server.</td></tr>
+    <tr><td><span class="ui">Knowledge</span></td><td>The knowledge sources set in the preference <code>lightningflow.agent.knowledge</code>. See <a href="#knowledge">Knowledge sources</a>.</td></tr>
+</table>
+
+<h2 id="knowledge">Knowledge sources</h2>
+<p>LightningAgent™ answers questions about the project from its knowledge sources, listed in the preference <code>lightningflow.agent.knowledge</code>.</p>
+<table>
+    <tr><th>Type</th><th>Retrieval</th><th>Settings</th></tr>
+    <tr><td><code>folder</code></td><td>Markdown files are split into passages by heading and searched by keyword, including Chinese text. The index follows file changes.</td><td><code>path</code> (relative to the workspace), <code>extensions</code> (default <code>[".md"]</code>)</td></tr>
+    <tr><td><code>mcp</code></td><td>Retrieval provided by an MCP server; LightningAgent™ calls its search tool with your question.</td><td><code>server</code>, <code>tool</code>, <code>queryArg</code> (default <code>query</code>), <code>args</code> (other fixed arguments)</td></tr>
+</table>
+<p>Keyword search works best with distinctive words, such as parameter names and the terms used in the documents. Answers that use a document cite its file and line so that you can check them.</p>
+
+<h2 id="problems">Troubleshooting</h2>
+<dl>
+    <dt>“No language model is configured for LightningAgent™.”</dt>
+    <!--lf-or:agent-nomodel--><dd>Add an endpoint and a default model in the settings, see <a href="#model">Connect a model</a>. Without a model the chat input says <em>AI features are disabled</em>.</dd><!--/lf-or:agent-nomodel-->
+    <dt>The chat reports <code>fetch failed</code>.</dt>
+    <dd>The model service timed out. Send the message again.</dd>
+    <dt>An item cannot be set to confirmed.</dt>
+    <dd>The item has an error in its value or type. Check the key, comparator and range; see <a href="#requirements">Requirements table</a>.</dd>
+</dl>
+
+<nav class="pager" aria-label="Pages">
+    <a href="home.html"><small>Previous</small>Home</a>
+    <a class="next" href="pds.html"><small>Next</small>LightningPDS™</a>
+</nav>
+</main>
+</div>
+<script>(function(){var a=document.querySelector(".lang-link");function s(){a.setAttribute("href",a.getAttribute("href").split("#")[0]+location.hash)}s();addEventListener("hashchange",s)})();</script>
+</body>
+</html>

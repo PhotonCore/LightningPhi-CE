@@ -1,0 +1,41 @@
+{
+ "name": "ihp-sg13g2",
+ "title": "IHP SG13G2 (130 nm SiGe BiCMOS, digital standard cells only)",
+ "restriction": null,
+ "data_status": null,
+ "pnr_only": true,
+ "pnr_only_note": "Only the pnr stage (ORFS) uses this description. Synthesis / STA / power flows (liberty, FF constants, SDC numbers) are not calibrated for it, so pdk.py names() does not list it; pnr_names() does.",
+ "orfs": {
+  "note": "The pinned ORFS image ships the platform directory flow/platforms/ihp-sg13g2 (lef, lib, gds/sg13g2_stdcell.gds, sg13g2.lyp, drc, lvs); nothing is generated. GDS_FILES is listed in the platform config.mk.",
+  "builtin_platform": true,
+  "platform": "ihp-sg13g2",
+  "platform_dir": "/OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2",
+  "make_vars": {},
+  "param_defaults": {
+   "core_margin_um": 17.5
+  },
+  "param_defaults_note": "core_margin_um 17.5 is the platform's own CORE_MARGIN default (config.mk: 'to allow the core rings to fit inside the core area'); with the generic 2 um the PDN rings do not fit (ORFS PDN-0351 in floorplan). A smaller value given by the job fails the same way.",
+  "pdk_open_id": "ihp-sg13g2",
+  "lyp": {
+   "pdk_rel": null,
+   "platform_file": "/OpenROAD-flow-scripts/flow/platforms/ihp-sg13g2/sg13g2.lyp",
+   "note": "The ORFS platform's sg13g2.lyp (the PDK body carries its own libs.tech/klayout/tech/sg13g2.lyp, which is a different file; the platform one is what the platform's KLayout flow uses)."
+  }
+ },
+ "openroad": {
+  "platform_tcl": "ihp-sg13g2.tcl",
+  "set_dont_use": false,
+  "tech_lef": null,
+  "sc_lef": null
+ },
+ "sta": {
+  "note": "ihp-sg13g2 平台缺省 LIB_FILES = TYP（typ_1p20V_25C）；流程用哪份就用哪份",
+  "corners": {
+   "tt": {
+    "temp_c": 25,
+    "vdd": 1.2,
+    "liberty": "flow"
+   }
+  }
+ }
+}

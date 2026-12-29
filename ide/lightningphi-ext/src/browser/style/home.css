@@ -1,0 +1,458 @@
+/*
+ * Home 视图：LightningPhi 端到端流程图，从 webui 的 styles.css 移植。
+ * 设计变量照搬 webui 的深色 / 浅色两套，跟随 Theia 主题；规则都加了 .lf-home 前缀，关键帧加了 lf- 前缀，不影响 Theia 其他界面。
+ */
+.lf-home {
+  /*
+   * 配色跟随 Theia 主题（浅色 / 深色都一样写法）：底色、边框、文字取主题变量，
+   * 强调色只用一种（主题的焦点色）；webui 原来的紫 / 青 / 琥珀 / 绿都映射到它，不再多色
+   */
+  --lf-accent: var(--theia-focusBorder);
+  --bg: var(--theia-sideBar-background, var(--theia-editor-background));
+  --bg-1: var(--theia-editor-background);
+  --bg-panel: var(--theia-editor-background);
+  --bg-panel-alt: var(--theia-sideBar-background, var(--theia-editor-background));
+  --bg-raised: var(--theia-list-hoverBackground);
+  --border: var(--theia-panel-border);
+  --border-strong: color-mix(in srgb, var(--theia-foreground) 28%, transparent);
+  --border-faint: var(--theia-panel-border);
+
+  --text: var(--theia-foreground);
+  --text-dim: var(--theia-descriptionForeground);
+  --text-faint: var(--theia-disabledForeground, var(--theia-descriptionForeground));
+
+  --accent-purple: var(--lf-accent);
+  --accent-purple-dim: color-mix(in srgb, var(--lf-accent) 60%, transparent);
+  --accent-purple-glow: color-mix(in srgb, var(--lf-accent) 30%, transparent);
+  --accent-cyan: var(--lf-accent);
+  --accent-cyan-glow: color-mix(in srgb, var(--lf-accent) 30%, transparent);
+  --accent-blue: var(--lf-accent);
+  --accent-blue-dim: color-mix(in srgb, var(--lf-accent) 60%, transparent);
+  --accent-blue-glow: color-mix(in srgb, var(--lf-accent) 25%, transparent);
+  --accent-gray: var(--theia-descriptionForeground);
+  --accent-green: var(--lf-accent);
+  --accent-amber: var(--lf-accent);
+  --accent-amber-dim: color-mix(in srgb, var(--lf-accent) 60%, transparent);
+  --accent-amber-glow: color-mix(in srgb, var(--lf-accent) 30%, transparent);
+  --accent-red: var(--theia-errorForeground);
+  /* 浅色底上的强调色淡底 */
+  --lf-accent-soft: color-mix(in srgb, var(--lf-accent) 12%, transparent);
+
+  --radius-s: 3px;
+  --radius-m: 6px;
+  --radius-l: 10px;
+
+  --font-mono: var(--theia-code-font-family, ui-monospace, monospace);
+  --font-sans: var(--theia-ui-font-family, sans-serif);
+}
+.lf-home { background: var(--bg); color: var(--text); font-family: var(--font-sans); overflow: hidden !important; }
+.lf-home .lf-home-host { position: absolute; inset: 0; }
+.lf-home .lf-home-host * { box-sizing: border-box; }
+
+.lf-home .view-home { height: 100%; padding: 8px 0 8px; display: flex; flex-direction: column; box-sizing: border-box; }
+.lf-home .home-title {
+  /* 在缩放层外面（不随图缩放），居中，和 Home 的卡片标题（Create new design）一样大 */
+  flex: none; font-size: 15px; font-weight: 700; color: var(--text); padding: 6px 4px 0; text-align: center;
+}
+/* 副标题：一句话说明产品定位（不随图缩放，和正文同一级、次要颜色） */
+.lf-home .home-subtitle {
+  flex: none; max-width: 760px; margin: 4px auto 0; padding: 0 12px; text-align: center;
+  font-size: 13px; line-height: 1.55; color: var(--text-dim);
+  /* 两行长度均衡，不让最后一行只剩一两个字 */
+  text-wrap: balance;
+  /* 中文只在标点处换行，不把「电路」这样的词拆到两行 */
+  word-break: keep-all;
+}
+.lf-home .home-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+.lf-home .home-scale { position: absolute; top: 0; left: 0; transform-origin: top left; }
+.lf-home .flow-wrap { position: relative; padding: 110px 10px 24px; width: max-content; }
+.lf-home .flow-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.lf-home .edge-pulse { fill: var(--accent-amber); filter: drop-shadow(0 0 3px var(--accent-amber)) drop-shadow(0 0 8px var(--accent-amber-glow)); transition: opacity .15s ease; }
+.lf-home .flow-grid {
+  position: relative;
+  display: grid;
+  /* 块等宽、间距一致；分支的竖线落在列间距正中。名字长的换两行（只在空格处断） */
+  /* 列数随流程图变（home-flow.ts 在元素上写 grid-template-columns 与各块的 grid-row / grid-column） */
+  grid-template-columns: max-content 184px 184px 184px 184px 184px max-content;
+  grid-template-rows: 140px 140px 140px;
+  column-gap: 60px;
+  row-gap: 34px;
+  align-items: center;
+}
+.lf-home .flow-origin { grid-row: 2; grid-column: 1; display: flex; align-items: center; justify-content: center; }
+.lf-home .flow-cap {
+  /* 胶囊高度是原来的 1.5 倍，底色、边框、文字色和流程块一致 */
+  height: 54px; padding: 0 26px; border-radius: 27px;
+  background: var(--bg-panel); border: 1.4px solid var(--border-strong); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center;
+  /* 字号随流程图一起缩放（常见窗口下约和正文一样大） */
+  font-weight: 400; font-size: 18px; white-space: nowrap; cursor: default;
+}
+.lf-home .flow-node {
+  position: relative;
+  height: 120px;
+  border-radius: 0;
+  background: var(--bg-panel);
+  border: 1.4px solid var(--border-strong);
+  padding: 10px 16px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.lf-home .flow-node:hover { transform: translateY(-2px); background: var(--bg-raised); }
+.lf-home .flow-node:active { transform: translateY(0) scale(.97); transition-duration: .06s; }
+.lf-home .flow-node.cat-core,
+.lf-home .flow-node.cat-orchestrated,
+.lf-home .flow-node.cat-thirdparty { border-color: var(--border-strong); }
+.lf-home .flow-node.cat-core:hover,
+.lf-home .flow-node.cat-orchestrated:hover,
+.lf-home .flow-node.cat-thirdparty:hover { border-color: var(--accent-blue); box-shadow: 0 8px 26px -10px var(--accent-blue-glow); }
+.lf-home .flow-node .fn-go {
+  position: absolute; top: 13px; right: 30px;
+  display: flex; color: var(--text-faint); opacity: 0;
+  transition: opacity .15s ease, transform .15s ease, color .15s ease;
+}
+.lf-home .flow-node .fn-go svg { width: 11px; height: 11px; }
+.lf-home .flow-node:hover .fn-go { opacity: 1; transform: translateX(3px); }
+.lf-home .flow-node.cat-core:hover .fn-go { color: var(--accent-purple); }
+.lf-home .flow-node.cat-orchestrated:hover .fn-go { color: var(--accent-blue); }
+.lf-home .flow-node.cat-thirdparty:hover .fn-go { color: var(--accent-gray); }
+.lf-home .flow-node.demo-live { border-color: var(--accent-amber) !important; box-shadow: 0 0 0 1px var(--accent-amber-glow), 0 0 26px -6px var(--accent-amber-glow); background: var(--lf-accent-soft) !important; }
+.lf-home .flow-node .fn-live {
+  position: absolute; top: 12px; right: 13px; z-index: 2;
+  width: 6px; height: 6px; border-radius: 50%;
+}
+.lf-home .flow-node .fn-live.st-done { background: var(--accent-green); box-shadow: 0 0 6px var(--accent-green); animation: lf-pulse 2.4s ease-in-out infinite; }
+.lf-home .flow-node .fn-live.st-active { background: var(--accent-amber); box-shadow: 0 0 6px var(--accent-amber); animation: lf-pulse 1.3s ease-in-out infinite; }
+.lf-home .flow-node .fn-live.st-pending { background: var(--text-faint); opacity: .5; }
+.lf-home .flow-node .fn-icon { width: 39px; height: 39px; border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+.lf-home .flow-node .fn-icon svg { width: 15px; height: 15px; }
+.lf-home .flow-node .fn-icon .codicon { font-size: 27px; }
+.lf-home .flow-node.cat-core .fn-icon { background: var(--lf-accent-soft); color: var(--accent-purple); }
+.lf-home .flow-node.cat-orchestrated .fn-icon { background: var(--lf-accent-soft); color: var(--accent-blue); }
+.lf-home .flow-node.cat-thirdparty .fn-icon { background: var(--lf-accent-soft); color: var(--accent-gray); }
+.lf-home .flow-node .fn-sub { font-size: 14px; color: var(--text-dim); margin-top: -4px; white-space: nowrap; }
+.lf-home .flow-node .fn-name { font-weight: 400; font-size: 18px; color: var(--text); text-align: center; line-height: 1.2; }
+.lf-home .flow-node.demo-done { border-color: var(--border-strong); }
+.lf-home .flow-node .fn-stages { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); line-height: 1.5; flex: 1; }
+.lf-home .flow-node .fn-progress { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.lf-home .flow-node .fn-progress .progress-track { flex: 1; height: 3.5px; }
+.lf-home /* Home 演示由 JS 逐帧直接写 width（本身已是线性插值），这里关掉宽度过渡，
+   避免 CSS transition 追着一个不断变化的目标跑，看起来像是"滞后/非线性"的运动。 */
+.flow-node .fn-progress .progress-fill { transition: none; }
+.lf-home .flow-node .fn-progress .progress-fill.st-pending { background: var(--border-strong); box-shadow: none; }
+.lf-home .flow-node .fn-progress .progress-fill.st-active { background: linear-gradient(90deg, var(--accent-amber-dim), var(--accent-amber)); box-shadow: 0 0 8px -1px var(--accent-amber-glow); }
+.lf-home .flow-node .fn-progress .progress-fill.st-done { background: linear-gradient(90deg, var(--accent-purple), var(--accent-green)); }
+.lf-home .flow-node .fn-pct { font-family: var(--font-mono); font-size: 9.5px; color: var(--text-faint); min-width: 26px; text-align: right; }
+.lf-home .flow-node .fn-file {
+  position: absolute; bottom: -9px; right: -9px; z-index: 4;
+  width: 24px; height: 24px; border-radius: 7px;
+  background: var(--bg-1); border: 1.4px solid var(--accent-blue); color: var(--accent-blue);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+  opacity: 0; transform: scale(.4); pointer-events: none;
+  box-shadow: 0 0 10px -2px var(--accent-blue-glow);
+  transition: opacity .25s ease, transform .3s cubic-bezier(.34,1.56,.64,1), border-color .15s ease, color .15s ease, background .15s ease;
+}
+.lf-home .flow-node .fn-file svg { width: 13px; height: 13px; }
+.lf-home .flow-node .fn-file.visible { opacity: 1; transform: scale(1); pointer-events: auto; }
+.lf-home .flow-node .fn-file:hover { background: var(--bg-raised); border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.lf-home /* 运行时活动气泡：每个 process 激活时在其上方展示与其功能相符的小动效。
+   宽度固定 + 内容区 overflow:hidden 硬裁切，杜绝任何字体度量差异导致的溢出；
+   overflow:hidden 特意加在内层 .fa-label / .fa-chat-line 而不是 .fn-activity 本身，
+   否则会连同下方的小三角尾巴（::after）一起被裁掉。 */
+.flow-node .fn-activity {
+  position: absolute; bottom: calc(100% + 10px); left: 50%; z-index: 5;
+  width: 104px; height: 48px;
+  transform: translateX(-50%) translateY(6px) scale(.85);
+  background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: 20px;
+  padding: 7px 8px;
+  opacity: 0; pointer-events: none;
+  /* 用不带回弹的缓动，这样出现（放大）和消失（缩小）是同一条曲线的正/反向播放，
+     观感是对称的"缩放渐现/渐隐"，而不是出现有弹性、消失又是另一种手感。 */
+  transition: opacity .2s ease, transform .22s cubic-bezier(.22,1,.36,1);
+  /* 气泡的底色 / 描边跟随主题（和卡片一致），不加阴影 */
+  box-shadow: none;
+}
+.lf-home /* 尾巴用同色旋转方块拼接，而不是纯色三角形，这样尾巴和气泡主体之间不会有生硬的分界线，
+   尖端带更大的圆角，看起来更圆润、不那么"几何/剪纸感"。fa-chat 用整条 SVG path 代替，见下方。 */
+.flow-node .fn-activity::after {
+  content: ""; position: absolute; bottom: -5px; left: 50%; z-index: -1;
+  width: 14px; height: 14px;
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  border-bottom-right-radius: 8px;
+  transform: translateX(-50%) rotate(45deg);
+}
+.lf-home .fn-activity.fa-chat::after { display: none; }
+.lf-home .flow-node .fn-activity.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+.lf-home .fa-label {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 5px; text-align: center;
+  width: 100%; height: 100%; overflow: hidden;
+  font-family: var(--font-mono); font-size: 9.5px; color: var(--accent-amber); letter-spacing: .02em;
+}
+.lf-home .fa-dots { display: inline-flex; gap: 3px; }
+.lf-home .fa-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent-amber); display: block; animation: lf-bounce 1s infinite ease-in-out; }
+.lf-home .fa-dots i:nth-child(2) { animation-delay: .15s; }
+.lf-home .fa-dots i:nth-child(3) { animation-delay: .3s; }
+.lf-home .fa-spin { width: 11px; height: 11px; border: 1.6px solid var(--border-strong); border-top-color: var(--accent-amber); border-radius: 50%; animation: lf-faSpin .8s linear infinite; }
+@keyframes lf-faSpin { to { transform: rotate(360deg); } }
+.lf-home .fa-scan { width: 40px; height: 4px; background: var(--bg-1); border-radius: 2px; overflow: hidden; position: relative; }
+.lf-home .fa-scan i { position: absolute; top: 0; left: -14px; width: 14px; height: 100%; background: var(--accent-amber); border-radius: 2px; animation: lf-faScan 1s ease-in-out infinite; }
+@keyframes lf-faScan { 0% { left: -14px; } 100% { left: 40px; } }
+.lf-home .fa-cursor { display: inline-block; width: 6px; height: 11px; background: var(--accent-amber); animation: lf-faBlink .9s steps(1) infinite; }
+@keyframes lf-faBlink { 50% { opacity: 0; } }
+.lf-home .fa-bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 11px; }
+.lf-home .fa-bars i { width: 3px; background: var(--accent-amber); border-radius: 1px; transform-origin: bottom; animation: lf-faBar .8s ease-in-out infinite; }
+.lf-home .fa-bars i:nth-child(1) { height: 5px; animation-delay: 0s; }
+.lf-home .fa-bars i:nth-child(2) { height: 11px; animation-delay: .2s; }
+.lf-home .fa-bars i:nth-child(3) { height: 7px; animation-delay: .4s; }
+@keyframes lf-faBar { 0%, 100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }
+.lf-home .fa-dual { display: inline-flex; gap: 3px; }
+.lf-home .fa-dual i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-purple); animation: lf-pulse 1s ease-in-out infinite; }
+.lf-home .fa-dual i:nth-child(2) { background: var(--accent-blue); animation-delay: .3s; }
+.lf-home .fa-conveyor { width: 44px; height: 8px; position: relative; overflow: hidden; display: inline-block; }
+.lf-home .fa-conveyor i { position: absolute; top: 2px; left: -4px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent-amber); animation: lf-faConveyor 1.2s linear infinite; }
+.lf-home .fa-conveyor i:nth-child(2) { animation-delay: .4s; }
+.lf-home .fa-conveyor i:nth-child(3) { animation-delay: .8s; }
+@keyframes lf-faConveyor { 0% { left: -4px; } 100% { left: 44px; } }
+.lf-home /* LightningAgent 的浮层：固定节奏的"外星语"对话，AI 左对齐 / 人类右对齐，纯文字不加背景。
+   气泡主体 + 尾巴是同一条 SVG path（见 home.js），天生一体，不会有拼接缝；
+   文字层单独铺在气泡区域之上，上下加渐隐遮罩，滚动时文字先淡出/淡入再离开可视区，不会贴着边框硬切。 */
+.fn-activity.fa-chat {
+  /* 宽 ×1.3、高 ×1.6（相对原来的 134×88） */
+  width: 174px; height: 141px;
+  background: none; border: none; border-radius: 0; box-shadow: none; padding: 0;
+  bottom: calc(100% + 2px);
+}
+.lf-home .fa-chat-shape {
+  position: absolute; left: 0; top: 0; overflow: visible;
+  fill: var(--bg-panel); stroke: var(--border-strong); stroke-width: 1.2;
+}
+.lf-home .fa-chat-body {
+  position: absolute; left: 0; top: 0; width: 174px; height: 96px;
+  padding: 12px 18px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9px, #000 calc(100% - 9px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 9px, #000 calc(100% - 9px), transparent 100%);
+}
+.lf-home /* 用逐行 margin-bottom 而不是 flex gap 撑开行距：gap 是「N-1 个间距」，
+   复制两份后总高度不是 2× 单份高度，会让 translateY(-50%) 循环时出现几像素的跳变；
+   margin-bottom 是「每行都带」，两份内容高度严格成 2 倍关系，-50% 正好是一整份的高度，
+   循环到底时第一行才能真正无缝地从底部续上去，看不出接缝。 */
+.fa-chat-track { display: flex; flex-direction: column; }
+.lf-home .fn-activity.fa-chat.show .fa-chat-track { animation: faChatScroll 33.75s linear infinite; }
+@keyframes faChatScroll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.lf-home .fa-chat-line { display: flex; align-items: center; gap: 6px; justify-content: flex-start; margin-bottom: 9px; }
+.lf-home .fa-chat-line.role-user { justify-content: flex-end; }
+.lf-home .fa-chat-avatar {
+  flex: none; width: 16px; height: 16px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--lf-accent-soft); color: var(--accent-purple);
+}
+.lf-home .fa-chat-avatar svg { width: 11px; height: 11px; }
+.lf-home .role-user .fa-chat-avatar { background: var(--lf-accent-soft); color: var(--accent-amber); }
+.lf-home .fa-chat-text {
+  max-width: 110px;
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.4; color: var(--text-dim);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.lf-home .flow-die { position: relative; grid-row: 2; display: flex; align-items: center; justify-content: center; }
+.lf-home .flow-die-label {
+  position: absolute; top: 100%; left: 50%; margin-top: 8px; transform: translateX(-50%);
+  width: max-content; white-space: nowrap; font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); transition: color .2s ease;
+}
+.lf-home .flow-die-label.demo-live { color: var(--accent-amber); }
+.lf-home .flow-die-shape { width: 64px; height: 64px; border: 1.4px solid var(--border-strong); background: var(--bg-panel); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 3px; padding: 5px; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.lf-home .flow-die-shape.demo-live { border-color: var(--accent-amber); box-shadow: 0 0 22px -4px var(--accent-amber); transform: scale(1.08); }
+.lf-home .node-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; }
+.lf-home .node-overlay[hidden] { display: none; }
+.lf-home .no-backdrop { position: absolute; inset: 0; background: rgba(6,9,14,.72); backdrop-filter: blur(2px); }
+.lf-home .no-box {
+  position: relative; z-index: 1; width: min(420px, 90vw); max-height: 80vh; overflow: auto;
+  background: var(--bg-panel); border: 1px solid var(--border-strong); border-radius: var(--radius-l);
+  box-shadow: 0 20px 60px -12px rgba(0,0,0,.6), 0 0 0 1px var(--accent-cyan-glow);
+  animation: lf-popIn .18s ease;
+}
+@keyframes lf-popIn { from { opacity: 0; transform: scale(.94) translateY(6px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.lf-home .no-head { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.lf-home .no-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex: none; }
+.lf-home .no-icon svg { width: 16px; height: 16px; }
+.lf-home .no-title { font-weight: 700; font-size: 13px; }
+.lf-home .no-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-faint); margin-top: 2px; }
+.lf-home .no-close {
+  margin-left: auto; width: 26px; height: 26px; border-radius: 6px; flex: none;
+  border: 1px solid var(--border-strong); background: var(--bg-panel-alt); color: var(--text-dim);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.lf-home .no-close svg { width: 11px; height: 11px; }
+.lf-home .no-close:hover { color: var(--text); border-color: var(--accent-cyan); }
+.lf-home .no-body { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+.lf-home .no-out-item {
+  display: flex; align-items: flex-start; gap: 9px; font-size: 12px; color: var(--text-dim);
+  background: var(--bg-panel-alt); border: 1px solid var(--border); border-radius: var(--radius-m); padding: 9px 11px;
+}
+.lf-home .no-out-item svg { width: 13px; height: 13px; flex: none; margin-top: 1px; color: var(--accent-blue); }
+.lf-home .progress-track { height: 5px; border-radius: 4px; background: var(--bg-panel-alt); border: 1px solid var(--border); overflow: hidden; }
+.lf-home .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent-purple), var(--accent-cyan)); box-shadow: 0 0 8px -1px var(--accent-cyan-glow); transition: width .6s ease; }
+@keyframes lf-pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+@keyframes lf-bounce { 0%,60%,100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-3px); opacity: 1; } }
+
+
+/*
+ * Home 两列布局：左列 1/3（Create new design、Recent workspaces），
+ * 右列 2/3（自动播放的流程图 + 播放控制、当前模块的说明）
+ */
+.lf-home .lf-home-grid {
+  position: absolute; inset: 0; box-sizing: border-box;
+  display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 16px; padding: 16px;
+}
+.lf-home .lf-home-grid * { box-sizing: border-box; }
+.lf-home .lf-home-left, .lf-home .lf-home-right { display: flex; flex-direction: column; gap: 16px; min-width: 0; min-height: 0; }
+.lf-home .lf-home-card {
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 16px 18px;
+}
+.lf-home .lf-home-h { margin: 0 0 12px; font-size: 15px; font-weight: 700; color: var(--text); }
+.lf-home .lf-home-hint { font-size: 12px; color: var(--text-faint); }
+
+.lf-home .lf-home-input {
+  display: block; width: 100%; height: 100%; resize: none; min-height: 64px; padding: 8px 10px; line-height: 1.45;
+  font-family: var(--font-sans); font-size: 13px; border-radius: 5px;
+  position: relative; z-index: 1; border: none !important; outline: none; background: var(--bg-panel) !important;
+}
+
+/*
+ * 输入框边框上的光晕：一段圆锥渐变（头亮、尾巴渐隐）绕边框顺时针慢慢转，颜色淡，只作提示、不抢右边流程图的注意力。
+ * 外层留 1.5px 当边框（.lf-home-glow-ring），外面再一层同样的渐变模糊一下做外发光（.lf-home-glow-halo）。
+ * 转动用 transform 旋转一个画好渐变的正方形（.lf-home-glow-spin），由外框按圆角裁出来：交给合成器做，主线程不用每帧
+ * 重算样式、重绘渐变和模糊（原先用 @property 动画渐变角度，Home 空闲时主线程约 15%）。正方形边长取外框对角线，转到
+ * 哪个角度都盖得住；视觉与原先相同。
+ */
+.lf-home .lf-home-glow {
+  --lf-glow: var(--accent-blue);
+  position: relative; padding: 1.5px; border-radius: var(--radius-m);
+  /* 输入框撑满卡片里剩下的高度 */
+  flex: 1 1 auto; min-height: 80px; display: flex; flex-direction: column;
+  background: var(--border-strong);
+}
+.lf-home .lf-home-glow:focus-within { --lf-glow: var(--accent-cyan); }
+.lf-home .lf-home-glow-ring, .lf-home .lf-home-glow-halo > span {
+  position: absolute; border-radius: inherit; overflow: hidden; pointer-events: none; container-type: size;
+}
+.lf-home .lf-home-glow-ring { inset: 0; z-index: 0; }
+.lf-home .lf-home-glow-halo { position: absolute; inset: 0; border-radius: inherit; z-index: 0; pointer-events: none; filter: blur(6px); }
+.lf-home .lf-home-glow-halo > span { inset: -2px; }
+.lf-home .lf-home-glow-spin {
+  position: absolute; left: 50%; top: 50%; aspect-ratio: 1;
+  width: 200%; width: hypot(100cqw, 100cqh);
+  transform: translate(-50%, -50%); will-change: transform;
+  animation: lf-glow-spin 12s linear infinite;
+}
+.lf-home .lf-home-glow-ring .lf-home-glow-spin {
+  background: conic-gradient(transparent 0deg 250deg, color-mix(in srgb, var(--lf-glow) 10%, transparent) 300deg, color-mix(in srgb, var(--lf-glow) 45%, transparent) 356deg, transparent 360deg);
+}
+.lf-home .lf-home-glow-halo .lf-home-glow-spin {
+  background: conic-gradient(transparent 0deg 280deg, color-mix(in srgb, var(--lf-glow) 18%, transparent) 356deg, transparent 360deg);
+}
+@keyframes lf-glow-spin { from { transform: translate(-50%, -50%) rotate(0deg); } to { transform: translate(-50%, -50%) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .lf-home .lf-home-glow-spin { animation: none; }
+}
+.lf-home .lf-home-create { display: flex; flex-direction: column; }
+.lf-home .lf-home-create-row { flex: none; display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.lf-home .lf-home-create-row .lf-home-hint { flex: 1; min-width: 0; }
+.lf-home .lf-home-create-row .theia-button { margin: 0; min-width: 88px; }
+
+/* 左列两块默认等高；内容多了各自滚动 */
+.lf-home .lf-home-left > .lf-home-card { flex: 1 1 0; min-height: 0; overflow: auto; }
+.lf-home .lf-home-recent-list { list-style: none; margin: 0; padding: 0; }
+.lf-home .lf-home-recent-item {
+  display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 8px;
+  padding: 7px 8px; border-radius: var(--radius-m); cursor: pointer;
+}
+.lf-home .lf-home-recent-item:hover { background: var(--bg-panel-alt); }
+.lf-home .lf-home-recent-item.lf-current { cursor: default; }
+.lf-home .lf-home-recent-item .codicon { grid-row: 1 / 3; align-self: center; color: var(--accent-blue); }
+.lf-home .lf-home-recent-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-home .lf-home-recent-path { grid-column: 2; font-size: 11.5px; color: var(--text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-home .lf-home-recent-tag { grid-column: 3; grid-row: 1; font-size: 11px; color: var(--text-dim); }
+
+.lf-home .lf-home-flowbox {
+  flex: 1; min-height: 0; display: flex; flex-direction: column;
+  background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-l); padding: 8px 12px 12px;
+}
+.lf-home .lf-home-stagebox { position: relative; flex: 1; min-height: 0; }
+.lf-home .lf-home-controls { display: flex; align-items: center; justify-content: center; gap: 10px; padding-top: 6px; }
+.lf-home .lf-home-ctl {
+  width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  color: var(--text); background: var(--bg-panel); border: 1.4px solid var(--border-strong); transition: background .15s ease, border-color .15s ease;
+}
+.lf-home .lf-home-ctl:hover:not(:disabled) { border-color: var(--accent-blue); }
+.lf-home .lf-home-ctl:disabled { opacity: .4; cursor: default; }
+/* 播放 / 暂停比其他按钮大一点，样式相同（不用实心底色） */
+.lf-home .lf-home-ctl.lf-primary { width: 38px; height: 38px; }
+.lf-home .lf-home-steps { display: inline-flex; gap: 6px; margin-left: 14px; }
+.lf-home .lf-home-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border-strong); cursor: pointer; transition: background .2s ease, transform .2s ease; }
+.lf-home .lf-home-dot.lf-on { background: var(--lf-accent); transform: scale(1.3); }
+
+/* 说明区（和左列卡片同色）：所有说明叠在同一格（隐藏的 sizer 撑出最长那段的高度），切换时旧的滑出、新的滑入 */
+.lf-home .lf-home-desc {
+  display: grid; overflow: hidden; border-radius: var(--radius-l); padding: 14px 20px;
+  background: var(--bg-panel); border: 1px solid var(--border);
+}
+.lf-home .lf-home-desc-item { grid-area: 1 / 1; min-width: 0; }
+.lf-home .lf-home-desc-item.lf-sizer { visibility: hidden; }
+.lf-home .lf-home-desc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.lf-home .lf-home-desc-head .codicon { font-size: 16px; color: var(--text-dim); }
+.lf-home .lf-home-desc-name { font-size: 14px; font-weight: 700; }
+.lf-home .lf-home-desc-step { margin-left: auto; font-size: 11.5px; color: var(--text-faint); }
+.lf-home .lf-home-desc-text { font-size: 13px; line-height: 1.55; color: var(--text-dim); }
+.lf-home .lf-home-desc-item.enter-right { animation: lf-desc-in-right .42s ease both; }
+.lf-home .lf-home-desc-item.enter-left { animation: lf-desc-in-left .42s ease both; }
+.lf-home .lf-home-desc-item.leave-left { animation: lf-desc-out-left .42s ease both; }
+.lf-home .lf-home-desc-item.leave-right { animation: lf-desc-out-right .42s ease both; }
+@keyframes lf-desc-in-right { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lf-desc-in-left { from { transform: translateX(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes lf-desc-out-left { from { transform: none; opacity: 1; } to { transform: translateX(-60px); opacity: 0; } }
+@keyframes lf-desc-out-right { from { transform: none; opacity: 1; } to { transform: translateX(60px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .lf-home .lf-home-desc-item { animation: none !important; }
+  .lf-home .lf-home-desc-item.leave-left, .lf-home .lf-home-desc-item.leave-right { display: none; }
+}
+
+/* 窄窗口退化成单列，左列在上 */
+@media (max-width: 900px) {
+  .lf-home .lf-home-grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr; overflow: auto; }
+  .lf-home .lf-home-right { min-height: 480px; }
+}
+.lf-home .lf-home-input, .lf-home .lf-home-input::placeholder { white-space: pre-wrap; overflow-wrap: break-word; }
+.lf-home .lf-home-left > .lf-home-card.lf-home-model { flex: 0 0 auto; }
+
+/* 示例（数字 / 光学 / 模拟）：Create new design 下面的面板（lf-home-card），里面是单行可点击标题；左列放不下时整列滚动，创建与最近工作区保留最小高度 */
+.lf-home .lf-home-left { overflow-y: auto; }
+.lf-home .lf-home-left > .lf-home-create, .lf-home .lf-home-left > .lf-home-recent { min-height: 150px; }
+.lf-home .lf-home-left > .lf-home-create { flex: 0 0 auto; }
+.lf-home .lf-home-left > .lf-home-examples { flex: 0 0 auto; overflow: visible; min-width: 0; }
+.lf-home .lf-home-examples-list { list-style: none; margin: 0; padding: 0; }
+.lf-home .lf-home-example-row { margin: 0; padding: 3px 0; min-width: 0; }
+.lf-home .lf-home-example-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.lf-home .lf-home-example-link, .lf-home .lf-home-example-action {
+  background: none; border: 0; padding: 0; margin: 0; font: inherit; text-align: left; cursor: pointer;
+  color: var(--theia-textLink-foreground, #3794ff);
+}
+.lf-home .lf-home-example-link { font-size: 13px; }
+.lf-home .lf-home-example-link:hover:not(:disabled), .lf-home .lf-home-example-action:hover:not(:disabled) { text-decoration: underline; }
+.lf-home .lf-home-example-link:focus-visible, .lf-home .lf-home-example-action:focus-visible { outline: 1px solid var(--theia-focusBorder, #007fd4); outline-offset: 2px; }
+.lf-home .lf-home-example-link:disabled, .lf-home .lf-home-example-action:disabled { cursor: default; opacity: 0.6; }
+.lf-home .lf-home-example-status { font-size: 11px; color: var(--text-faint); }
+.lf-home .lf-home-example-result { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 11px; }
+.lf-home .lf-home-example-action { font-size: 11px; }
+.lf-home .lf-home-example-actions { display: inline-flex; flex-wrap: wrap; gap: 2px 12px; }
+.lf-home .lf-home-example-error { margin-top: 4px; font-size: 12px; color: var(--theia-errorForeground, #f14c4c); white-space: pre-wrap; overflow-wrap: anywhere; }
+.lf-home .lf-home-example-summary { color: var(--text); overflow-wrap: anywhere; }
+.lf-home .lf-home-example-summary.lf-pass { color: var(--theia-testing-iconPassed, #73c991); }
+.lf-home .lf-home-example-summary.lf-fail { color: var(--theia-errorForeground, #f14c4c); }
+.lf-home .lf-home-example-verify ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: 11px; }
+.lf-home .lf-home-example-verify li.lf-failed { color: var(--theia-errorForeground, #f14c4c); }
+.lf-home .lf-home-example-verify li.lf-pending { color: var(--text-faint); }

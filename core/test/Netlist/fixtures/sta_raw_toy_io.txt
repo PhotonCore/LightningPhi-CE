@@ -1,0 +1,183 @@
+@@METRIC setup_worst_slack 2.367120
+@@METRIC setup_tns 0.000000
+@@METRIC hold_worst_slack 0.109476
+@@METRIC hold_tns 0.000000
+@@CLOCK clk 4.000000 2.367120 0.109476
+@@PATHS setup
+Startpoint: r2 (rising edge-triggered flip-flop clocked by clk)
+Endpoint: y (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ r2/CLK (sky130_fd_sc_hd__dfxtp_1)
+   0.279    0.279 ^ r2/Q (sky130_fd_sc_hd__dfxtp_1)
+   0.054    0.333 ^ u3/X (sky130_fd_sc_hd__buf_1)
+   0.000    0.333 ^ y (out)
+            0.333   data arrival time
+
+   4.000    4.000   clock clk (rise edge)
+   0.000    4.000   clock network delay (ideal)
+  -0.300    3.700   clock uncertainty
+   0.000    3.700   clock reconvergence pessimism
+  -1.000    2.700   output external delay
+            2.700   data required time
+-----------------------------------------------------------
+            2.700   data required time
+           -0.333   data arrival time
+-----------------------------------------------------------
+            2.367   slack (MET)
+
+
+Startpoint: a (input port clocked by clk)
+Endpoint: r2 (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   1.000    1.000 v input external delay
+   0.000    1.000 v a (in)
+   0.118    1.118 v u2/X (sky130_fd_sc_hd__xor2_1)
+   0.000    1.118 v r2/D (sky130_fd_sc_hd__dfxtp_1)
+            1.118   data arrival time
+
+   4.000    4.000   clock clk (rise edge)
+   0.000    4.000   clock network delay (ideal)
+  -0.300    3.700   clock uncertainty
+   0.000    3.700   clock reconvergence pessimism
+            3.700 ^ r2/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -0.117    3.583   library setup time
+            3.583   data required time
+-----------------------------------------------------------
+            3.583   data required time
+           -1.118   data arrival time
+-----------------------------------------------------------
+            2.466   slack (MET)
+
+
+Startpoint: b (input port clocked by clk)
+Endpoint: r1 (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   1.000    1.000 ^ input external delay
+   0.000    1.000 ^ b (in)
+   0.028    1.028 v u1/Y (sky130_fd_sc_hd__nand2_1)
+   0.000    1.028 v r1/D (sky130_fd_sc_hd__dfxtp_1)
+            1.028   data arrival time
+
+   4.000    4.000   clock clk (rise edge)
+   0.000    4.000   clock network delay (ideal)
+  -0.300    3.700   clock uncertainty
+   0.000    3.700   clock reconvergence pessimism
+            3.700 ^ r1/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -0.111    3.589   library setup time
+            3.589   data required time
+-----------------------------------------------------------
+            3.589   data required time
+           -1.028   data arrival time
+-----------------------------------------------------------
+            2.561   slack (MET)
+
+
+
+@@END
+@@PATHS hold
+Startpoint: r1 (rising edge-triggered flip-flop clocked by clk)
+Endpoint: r2 (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ r1/CLK (sky130_fd_sc_hd__dfxtp_1)
+   0.295    0.295 ^ r1/Q (sky130_fd_sc_hd__dfxtp_1)
+   0.056    0.351 v u2/X (sky130_fd_sc_hd__xor2_1)
+   0.000    0.351 v r2/D (sky130_fd_sc_hd__dfxtp_1)
+            0.351   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.300    0.300   clock uncertainty
+   0.000    0.300   clock reconvergence pessimism
+            0.300 ^ r2/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -0.058    0.242   library hold time
+            0.242   data required time
+-----------------------------------------------------------
+            0.242   data required time
+           -0.351   data arrival time
+-----------------------------------------------------------
+            0.109   slack (MET)
+
+
+Startpoint: a (input port clocked by clk)
+Endpoint: r1 (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   1.000    1.000 v input external delay
+   0.000    1.000 v a (in)
+   0.028    1.028 ^ u1/Y (sky130_fd_sc_hd__nand2_1)
+   0.000    1.028 ^ r1/D (sky130_fd_sc_hd__dfxtp_1)
+            1.028   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.300    0.300   clock uncertainty
+   0.000    0.300   clock reconvergence pessimism
+            0.300 ^ r1/CLK (sky130_fd_sc_hd__dfxtp_1)
+  -0.034    0.266   library hold time
+            0.266   data required time
+-----------------------------------------------------------
+            0.266   data required time
+           -1.028   data arrival time
+-----------------------------------------------------------
+            0.762   slack (MET)
+
+
+Startpoint: r2 (rising edge-triggered flip-flop clocked by clk)
+Endpoint: y (output port clocked by clk)
+Path Group: clk
+Path Type: min
+
+   Delay     Time   Description
+-----------------------------------------------------------
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.000    0.000 ^ r2/CLK (sky130_fd_sc_hd__dfxtp_1)
+   0.271    0.271 v r2/Q (sky130_fd_sc_hd__dfxtp_1)
+   0.061    0.332 v u3/X (sky130_fd_sc_hd__buf_1)
+   0.000    0.332 v y (out)
+            0.332   data arrival time
+
+   0.000    0.000   clock clk (rise edge)
+   0.000    0.000   clock network delay (ideal)
+   0.300    0.300   clock uncertainty
+   0.000    0.300   clock reconvergence pessimism
+  -1.000   -0.700   output external delay
+           -0.700   data required time
+-----------------------------------------------------------
+           -0.700   data required time
+           -0.332   data arrival time
+-----------------------------------------------------------
+            1.032   slack (MET)
+
+
+
+@@END

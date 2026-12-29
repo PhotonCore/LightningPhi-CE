@@ -1,0 +1,1284 @@
+/* ---- Waveform ---- */
+
+.lf-waveform-viewer {
+    display: flex;
+}
+
+.lf-waveform-viewer iframe {
+    flex: 1;
+    border: none;
+    width: 100%;
+    height: 100%;
+}
+
+.lf-simulation .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-simulation .lf-ok { color: var(--theia-testing-iconPassed); }
+.lf-simulation .lf-fail { color: var(--theia-testing-iconFailed); }
+.lf-simulation .lf-error { color: var(--theia-errorForeground); }
+
+.lf-simulation .lf-link {
+    color: var(--theia-textLink-foreground);
+    cursor: pointer;
+    word-break: break-all;
+}
+
+.lf-simulation .lf-props {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+.lf-simulation .lf-props td {
+    padding: 1px 4px;
+    vertical-align: top;
+}
+
+.lf-simulation .lf-props td:first-child {
+    white-space: nowrap;
+    width: 1%;
+}
+
+.lf-simulation .lf-cases {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.lf-simulation .lf-case-row,
+.lf-simulation .lf-case-wave {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 0;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.lf-simulation .lf-case-row:hover,
+.lf-simulation .lf-case-wave:hover {
+    background: var(--theia-list-hoverBackground);
+}
+
+.lf-simulation .lf-case-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lf-simulation .lf-case-wave {
+    padding-left: 36px;
+    color: var(--theia-textLink-foreground);
+}
+
+.lf-simulation .lf-case-detail {
+    margin: 2px 0 6px 36px;
+    width: calc(100% - 36px);
+}
+
+/*
+ * 主区域按侧栏视图过滤标签页（MainAreaScopeService）：body[data-lf-scope] 是当前范围，
+ * 各视图自己的标签页带 lf-scoped lf-scope-<范围>，其余（编辑器等）属于 code。不属于当前范围的隐藏但不关闭。
+ */
+body[data-lf-scope="simulation"] #theia-main-content-panel .lm-TabBar-tab:not(.lf-scope-simulation),
+body[data-lf-scope="layout"] #theia-main-content-panel .lm-TabBar-tab:not(.lf-scope-layout),
+body[data-lf-scope="home"] #theia-main-content-panel .lm-TabBar-tab:not(.lf-scope-home),
+body[data-lf-scope="agent"] #theia-main-content-panel .lm-TabBar-tab:not(.lf-scope-agent),
+body[data-lf-scope="pds"] #theia-main-content-panel .lm-TabBar-tab:not(.lf-scope-pds),
+body[data-lf-scope="schematic"] #theia-main-content-panel .lm-TabBar-tab:not(.lf-scope-schematic),
+body[data-lf-scope="code"] #theia-main-content-panel .lm-TabBar-tab.lf-scoped {
+    display: none;
+}
+
+body[data-lf-scope="simulation"] #theia-main-content-panel .lm-DockPanel-widget:not(.lf-scope-simulation),
+body[data-lf-scope="simulation"] #theia-main-content-panel .lm-DockPanel-tabBar:not(:has(.lf-scope-simulation)),
+body[data-lf-scope="layout"] #theia-main-content-panel .lm-DockPanel-widget:not(.lf-scope-layout),
+body[data-lf-scope="layout"] #theia-main-content-panel .lm-DockPanel-tabBar:not(:has(.lf-scope-layout)),
+body[data-lf-scope="home"] #theia-main-content-panel .lm-DockPanel-widget:not(.lf-scope-home),
+body[data-lf-scope="home"] #theia-main-content-panel .lm-DockPanel-tabBar:not(:has(.lf-scope-home)),
+body[data-lf-scope="agent"] #theia-main-content-panel .lm-DockPanel-widget:not(.lf-scope-agent),
+body[data-lf-scope="agent"] #theia-main-content-panel .lm-DockPanel-tabBar:not(:has(.lf-scope-agent)),
+body[data-lf-scope="pds"] #theia-main-content-panel .lm-DockPanel-widget:not(.lf-scope-pds),
+body[data-lf-scope="pds"] #theia-main-content-panel .lm-DockPanel-tabBar:not(:has(.lf-scope-pds)),
+body[data-lf-scope="schematic"] #theia-main-content-panel .lm-DockPanel-widget:not(.lf-scope-schematic),
+body[data-lf-scope="schematic"] #theia-main-content-panel .lm-DockPanel-tabBar:not(:has(.lf-scope-schematic)),
+body[data-lf-scope="code"] #theia-main-content-panel .lm-DockPanel-widget.lf-scoped,
+body[data-lf-scope="code"] #theia-main-content-panel .lm-DockPanel-tabBar:not(:has(.lm-TabBar-tab:not(.lf-scoped))) {
+    visibility: hidden;
+}
+
+.lf-simulation .lf-suite-detail {
+    margin: 2px 0 8px 20px;
+}
+
+.lf-simulation .lf-case-table {
+    margin-top: 6px;
+}
+
+.lf-simulation .lf-table-scroll {
+    overflow-x: auto;
+}
+
+.lf-simulation .lf-table-scroll table {
+    border-collapse: collapse;
+    font-family: var(--theia-code-font-family);
+    font-size: calc(var(--theia-ui-font-size1) * 0.95);
+}
+
+.lf-simulation .lf-table-scroll th,
+.lf-simulation .lf-table-scroll td {
+    padding: 1px 6px;
+    text-align: right;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--theia-widget-border, transparent);
+}
+
+.lf-simulation .lf-table-scroll th {
+    color: var(--theia-descriptionForeground);
+    font-weight: 400;
+}
+
+.lf-simulation .lf-table-scroll tbody tr {
+    cursor: pointer;
+}
+
+.lf-simulation .lf-table-scroll tbody tr:hover {
+    background: var(--theia-list-hoverBackground);
+}
+
+/* ---- Architect（左侧视图；分区、底栏、状态行用 pane.css） ---- */
+
+.lf-architect { overflow: hidden !important; }
+.lf-architect .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-architect .lf-error { color: var(--theia-errorForeground); }
+.lf-architect .lf-warn { color: var(--theia-editorWarning-foreground); }
+.lf-architect .lf-good { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-architect .lf-bad { color: var(--theia-errorForeground); }
+.lf-architect .lf-link { color: var(--theia-textLink-foreground); cursor: pointer; word-break: break-all; }
+.lf-architect .lf-full { width: 100%; box-sizing: border-box; }
+.lf-architect .lf-grow { flex: 1; min-width: 0; }
+.lf-architect .lf-block { display: block; width: 100%; }
+.lf-architect .lf-row { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.lf-architect .lf-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; font-size: 11px; color: var(--theia-descriptionForeground); }
+.lf-architect .lf-tag {
+    padding: 0 5px; border-radius: 3px; font-size: 10px; line-height: 16px;
+    border: 1px solid var(--theia-panel-border, rgba(128, 128, 128, 0.45));
+}
+.lf-architect .lf-space { font-size: 12px; line-height: 1.5; }
+
+/* 参数：和列表行一样 22px，铺满分区宽度 */
+.lf-architect .lf-params { list-style: none; padding: 0; margin: 2px -12px; }
+.lf-architect .lf-params li.lf-open { background: var(--theia-list-inactiveSelectionBackground); padding-bottom: 6px; }
+.lf-architect .lf-param-head { height: 22px; padding: 0 8px 0 4px; cursor: pointer; }
+.lf-architect .lf-param-head:hover { background: var(--theia-list-hoverBackground); }
+.lf-architect .lf-param-head .codicon-chevron-down,
+.lf-architect .lf-param-head .codicon-chevron-right { width: 20px; text-align: center; flex: none; }
+.lf-architect .lf-param-name {
+    flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-family: var(--theia-code-font-family); font-size: 12px;
+}
+.lf-architect .lf-param-summary {
+    flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    color: var(--theia-descriptionForeground); font-family: var(--theia-code-font-family); font-size: 11px;
+}
+.lf-architect .lf-count { flex: none; font-size: 11px; font-variant-numeric: tabular-nums; }
+.lf-architect .lf-param-head .lf-icon-button { visibility: hidden; cursor: pointer; flex: none; }
+.lf-architect .lf-param-head:hover .lf-icon-button { visibility: visible; }
+.lf-architect .lf-indent { padding: 2px 8px 0 28px; }
+.lf-architect select.lf-type { flex: 0 0 5.5em; width: 5.5em; min-width: 0; }
+.lf-architect .lf-bound { width: 0; flex: 1; min-width: 0; }
+.lf-architect .lf-add-param { margin-top: 6px; }
+
+/* 底栏：运行状态 + 进度，主按钮 Run DSE 占满，Save / Revert 次要 */
+.lf-architect .lf-run-status { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.lf-architect .lf-run-status .lf-pane-status { padding: 0; flex: none; }
+.lf-architect .lf-mini-progress { flex: 1; height: 3px; border-radius: 2px; background: rgba(128, 128, 128, 0.25); overflow: hidden; }
+.lf-architect .lf-mini-progress > div { height: 100%; background: var(--theia-progressBar-background, var(--theia-button-background)); }
+.lf-architect .theia-button.lf-stop { background: var(--theia-testing-iconFailed, #c33); color: #fff; }
+.lf-architect .theia-button.lf-stop:hover { filter: brightness(1.1); }
+.lf-architect .lf-footer-hint { margin: 0; }
+
+/* ---- DSE status (Architect main area) ---- */
+
+/* 图表配色：dataviz 参考调色板 slot 1（蓝）标 Pareto 前沿，中性灰标被支配的点；已用 validate_palette 校验 */
+.lf-dse-status {
+    --viz-surface: var(--theia-editor-background);
+    --viz-front: #2a78d6;
+    --viz-other: #a3a19b;
+    /* 3D 图在 WebGL 里画，半透明的线在白底上几乎看不见，所以用不透明的灰阶 */
+    --viz-grid: #dddcd7;
+    --viz-axis: #8f8d86;
+    --viz-text: var(--theia-foreground);
+    --viz-text-2: var(--theia-descriptionForeground);
+    --viz-wall: #f5f4f0;
+    background: var(--viz-surface);
+    color: var(--viz-text);
+    overflow: hidden;
+}
+
+body.vs-dark .lf-dse-status,
+body.hc-black .lf-dse-status {
+    --viz-front: #3987e5;
+    --viz-other: #6b6a65;
+    --viz-grid: #3b3b39;
+    --viz-axis: #7a7973;
+    --viz-wall: #232322;
+}
+
+.lf-dse-status .lf-muted { color: var(--viz-text-2); }
+.lf-dse-status .lf-error { color: var(--theia-errorForeground); }
+.lf-dse-status .lf-link { color: var(--theia-textLink-foreground); cursor: pointer; }
+
+.lf-dse-empty {
+    padding: 24px;
+}
+
+.lf-dse-layout {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 12px 16px;
+}
+
+.lf-dse-header { display: flex; flex-direction: column; gap: 6px; }
+
+.lf-dse-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.lf-dse-name { font-size: 1.15em; font-weight: 600; }
+
+.lf-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--viz-axis);
+}
+
+.lf-status-done .codicon { color: var(--theia-testing-iconPassed); }
+.lf-status-failed .codicon { color: var(--theia-testing-iconFailed); }
+
+.lf-progress-row { display: flex; align-items: center; gap: 12px; }
+
+.lf-progress {
+    flex: 0 0 240px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--viz-grid);
+    overflow: hidden;
+}
+
+.lf-progress-bar {
+    height: 100%;
+    background: var(--viz-front);
+    transition: width 0.3s;
+}
+
+.lf-chart-card {
+    border: 1px solid var(--viz-grid);
+    border-radius: 6px;
+    padding: 8px 10px 4px;
+    min-width: 0;
+}
+
+.lf-chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-weight: 600;
+    min-height: 24px;
+}
+
+.lf-legend {
+    display: flex;
+    gap: 14px;
+    margin: 4px 0 2px;
+    color: var(--viz-text-2);
+    font-size: 0.92em;
+}
+
+.lf-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+.lf-dot-front { background: var(--viz-front); }
+.lf-dot-other { background: var(--viz-other); }
+
+
+.lf-table-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 10px;
+    font-weight: 600;
+    border-bottom: 1px solid var(--viz-grid);
+}
+
+.lf-table-toolbar label { font-weight: 400; display: flex; align-items: center; gap: 4px; }
+
+.lf-table-wrap { flex: 1; overflow: auto; }
+
+.lf-points {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+}
+
+.lf-points th,
+.lf-points td {
+    padding: 3px 10px;
+    text-align: right;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--viz-grid);
+}
+
+.lf-points thead th {
+    position: sticky;
+    background: var(--viz-surface);
+    color: var(--viz-text-2);
+    font-weight: 400;
+    cursor: pointer;
+    user-select: none;
+    z-index: 1;
+}
+
+.lf-points thead tr:first-child th { top: 0; }
+.lf-points thead tr:nth-child(2) th { top: 23px; }
+.lf-points th.lf-group { color: var(--viz-text); font-weight: 600; text-align: center; cursor: default; }
+.lf-points th.lf-group-toggle { cursor: pointer; }
+.lf-points th.lf-sorted { color: var(--viz-text); }
+.lf-points th .codicon { font-size: 12px; margin-left: 2px; vertical-align: middle; }
+.lf-points td.lf-left { text-align: left; }
+.lf-points tbody tr { cursor: pointer; }
+.lf-points tbody tr:hover { background: var(--theia-list-hoverBackground); }
+.lf-points tbody tr.lf-selected { background: var(--theia-list-inactiveSelectionBackground); }
+.lf-points tbody tr.lf-selected td:first-child { box-shadow: inset 3px 0 0 var(--viz-front); color: var(--viz-text); font-weight: 600; }
+.lf-points tbody tr.lf-dim td { color: var(--viz-text-2); }
+
+.lf-sort-hint { padding: 4px 10px; font-size: 0.9em; border-top: 1px solid var(--viz-grid); }
+
+.lf-view-bar { display: flex; align-items: center; gap: 6px; }
+.lf-view-bar .lf-small { min-width: 0; padding: 0 10px; margin: 0; }
+.lf-plot3d { width: 100%; flex: 1 1 auto; min-height: 0; }
+
+
+
+
+.lf-plot3d .modebar { background: transparent !important; }
+
+/* 单张三维图：卡片撑满图表区，头部左边三个轴选择器，右边视角按钮 */
+.lf-chart-single { flex: 1 1 auto; }
+.lf-chart-single .lf-chart-head { flex-wrap: wrap; row-gap: 6px; }
+.lf-axis-selects { display: flex; flex-wrap: wrap; gap: 10px; font-weight: 400; }
+.lf-axis-select { display: flex; align-items: center; gap: 4px; }
+.lf-axis-select span { font-weight: 600; color: var(--viz-text-2); }
+.lf-axis-select select { max-width: 200px; }
+.lf-chart-head .lf-view-bar { margin-left: auto; }
+
+/* 图表页：头部 + 一张图撑满剩余高度 */
+.lf-dse-layout > .lf-chart-single { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.lf-chart-single .lf-chart { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.lf-chart-single .lf-chart-empty { flex: 1 1 auto; height: auto; }
+
+/* Design Points 页：工具条 + 表格（滚动）+ 排序提示 */
+.lf-points-page { display: flex; flex-direction: column; height: 100%; }
+.lf-points .lf-subhead { cursor: default; }
+
+/* ---- Workload（Netron 打开 workload 的模型） ---- */
+
+.lf-workload {
+    background: var(--theia-editor-background);
+    color: var(--theia-foreground);
+    overflow: hidden;
+}
+
+.lf-workload .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-workload .lf-warn { color: var(--theia-editorWarning-foreground); }
+.lf-workload .lf-error { color: var(--theia-errorForeground); }
+.lf-workload .lf-link { color: var(--theia-textLink-foreground); cursor: pointer; }
+.lf-workload .lf-grow { flex: 1; }
+.lf-workload .lf-small { min-width: 0; padding: 0 10px; margin: 0; }
+.lf-workload .theia-button .codicon { font-size: 12px; vertical-align: middle; margin-right: 2px; }
+.lf-workload .lf-path { font-family: var(--theia-code-font-family); font-size: 0.92em; }
+
+.lf-workload .lf-tag {
+    padding: 0 6px;
+    border-radius: 3px;
+    font-size: 0.85em;
+    border: 1px solid var(--theia-panel-border, rgba(128, 128, 128, 0.45));
+    color: var(--theia-descriptionForeground);
+}
+
+.lf-workload-layout { display: flex; flex-direction: column; height: 100%; }
+
+.lf-workload-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding: 10px 16px 8px;
+    border-bottom: 1px solid var(--theia-panel-border, rgba(128, 128, 128, 0.3));
+}
+
+.lf-netron-area { flex: 1; min-height: 0; position: relative; display: flex; }
+.lf-netron-frame { flex: 1; min-height: 0; width: 100%; border: none; background: #fff; }
+/* 切换模型后立即出现，盖住 iframe 直到 Netron 画出图 */
+.lf-workload-spinner { position: absolute; inset: 0; background: var(--theia-editor-background); z-index: 1; }
+.lf-workload-spinner::after {
+    content: ''; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px;
+    border-radius: 50%; border: 3px solid rgba(128, 128, 128, 0.25); border-top-color: var(--theia-progressBar-background);
+    animation: lf-workload-spin 0.8s linear infinite;
+}
+@keyframes lf-workload-spin { to { transform: rotate(360deg); } }
+.lf-workload .lf-dse-empty p { max-width: 720px; }
+.lf-architect .lf-tag {
+    padding: 0 5px;
+    border-radius: 3px;
+    font-size: 0.85em;
+    border: 1px solid var(--theia-panel-border, rgba(128, 128, 128, 0.45));
+}
+.lf-workload .lf-source-row { flex-basis: 100%; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.lf-workload .lf-source-row .codicon { font-size: 13px; vertical-align: middle; }
+
+/* ---- Layout（KLayout / kweb） ---- */
+
+.lf-layout-viewer { display: flex; }
+.lf-layout-viewer iframe { flex: 1; border: none; width: 100%; height: 100%; background: var(--theia-editor-background); }
+
+
+/* ---- Schematic（RTL 层次框图） ---- */
+
+.lf-schematic { display: flex; overflow: hidden !important; background: var(--theia-editor-background); }
+.lf-schematic-layout { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.lf-schematic-toolbar {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    padding: 4px 8px; border-bottom: 1px solid var(--theia-panel-border);
+}
+.lf-schematic-toolbar .theia-button.lf-small { min-width: 0; padding: 0 8px; margin: 0; }
+.lf-schematic-toolbar .theia-select { max-width: 200px; }
+.lf-schematic-toolbar .lf-check { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.lf-schematic-stats { white-space: nowrap; }
+.lf-crumbs { display: inline-flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; white-space: nowrap; }
+.lf-crumb-current { font-weight: 600; }
+.lf-schematic-notice { padding: 4px 10px; display: flex; align-items: center; gap: 6px; border-bottom: 1px solid var(--theia-panel-border); }
+.lf-schematic-notice .lf-icon-button { margin-left: auto; cursor: pointer; }
+.lf-schematic-error { padding: 12px; overflow: auto; flex: 1; }
+.lf-schematic-log {
+    font-family: var(--theia-code-font-family); font-size: 12px; white-space: pre-wrap;
+    background: var(--theia-editorWidget-background); padding: 8px; margin: 8px 0 0;
+}
+.lf-schematic-log-dock { max-height: 30%; overflow: auto; margin: 0; border-top: 1px solid var(--theia-panel-border); }
+.lf-schematic-info {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 26px;
+    padding: 3px 10px; border-top: 1px solid var(--theia-panel-border);
+}
+.lf-schematic-info svg { vertical-align: middle; }
+.lf-schematic-edge-title { font-family: var(--theia-code-font-family); font-size: 12px; }
+
+.lf-schematic-canvas { flex: 1; min-height: 0; width: 100%; cursor: grab; user-select: none; font-family: var(--theia-ui-font-family); }
+.lf-schematic-canvas:active { cursor: grabbing; }
+/* Xschem 原理图（ P3）：xschem 导出的 SVG 放在 <img> 里，上面叠实例热区 */
+.lf-xschem-canvas { flex: 1; min-height: 0; width: 100%; position: relative; overflow: hidden; cursor: grab; user-select: none; }
+.lf-xschem-canvas:active { cursor: grabbing; }
+.lf-xschem-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.lf-xschem-layer img { display: block; pointer-events: auto; }
+.lf-xschem-hot { position: absolute; border: 1px solid transparent; border-radius: 1px; cursor: pointer; }
+.lf-xschem-hot:hover { border-color: var(--theia-focusBorder); background: color-mix(in srgb, var(--theia-focusBorder) 10%, transparent); }
+.lf-xschem-sub { border-style: dashed; border-color: color-mix(in srgb, var(--theia-focusBorder) 45%, transparent); }
+.lf-xschem-hot.lf-xschem-selected { border: 1.5px solid var(--theia-focusBorder); background: color-mix(in srgb, var(--theia-focusBorder) 16%, transparent); }
+.lf-sch-body { fill: var(--theia-editorWidget-background); stroke: var(--theia-editorWidget-border, var(--theia-panel-border)); stroke-width: 1.2; }
+.lf-sch-node { cursor: pointer; }
+.lf-sch-compound > .lf-sch-body {
+    fill: var(--theia-sideBar-background); fill-opacity: 0.55;
+    stroke: var(--theia-descriptionForeground); stroke-opacity: 0.6;
+}
+.lf-sch-blackbox > .lf-sch-body { stroke-dasharray: 5 3; fill: var(--theia-editor-background); }
+.lf-sch-stack { fill: var(--theia-editorWidget-background); stroke: var(--theia-editorWidget-border, var(--theia-panel-border)); }
+.lf-sch-selected > .lf-sch-body, .lf-sch-selected > polygon, .lf-sch-cell.lf-sch-selected rect {
+    stroke: var(--theia-focusBorder); stroke-width: 2;
+}
+.lf-sch-label { font-size: 12px; font-weight: 600; fill: var(--theia-foreground); }
+.lf-sch-sub { font-size: 11px; font-weight: normal; fill: var(--theia-descriptionForeground); }
+.lf-sch-twisty { fill: var(--theia-descriptionForeground); font-size: 12px; cursor: pointer; }
+.lf-sch-twisty:hover { fill: var(--theia-focusBorder); }
+.lf-sch-pin rect { fill: var(--theia-editor-background); stroke: var(--theia-descriptionForeground); }
+.lf-sch-pin text { font-size: 10.5px; fill: var(--theia-foreground); }
+.lf-sch-port-node polygon { fill: var(--theia-editorWidget-background); stroke: var(--theia-descriptionForeground); stroke-width: 1.2; }
+.lf-sch-port-node text { font-size: 11px; fill: var(--theia-foreground); }
+.lf-sch-port-node { cursor: pointer; }
+.lf-sch-cell rect { fill: var(--theia-list-hoverBackground, var(--theia-editorWidget-background)); stroke: var(--theia-descriptionForeground); stroke-opacity: 0.6; }
+.lf-sch-cell text { font-size: 10px; fill: var(--theia-foreground); pointer-events: none; }
+.lf-sch-cell-links line { stroke: var(--theia-descriptionForeground); stroke-opacity: 0.45; stroke-width: 1; }
+
+.lf-sch-edge { fill: none; stroke: var(--theia-descriptionForeground); stroke-width: 1.1; }
+.lf-sch-edge.lf-sch-bus { stroke-width: 2.4; }
+.lf-sch-edge.lf-sch-via { stroke-dasharray: 5 3; }
+.lf-sch-edge-hit { fill: none; stroke: transparent; stroke-width: 9; cursor: pointer; }
+.lf-sch-focus .lf-sch-edge { stroke-opacity: 0.35; }
+.lf-sch-edge.lf-sch-hot { stroke: var(--theia-focusBorder); stroke-opacity: 1; }
+.lf-sch-width { font-size: 9.5px; fill: var(--theia-descriptionForeground); }
+.lf-schematic-info .lf-sch-edge { stroke-opacity: 1; }
+.lf-sch-cluster path, .lf-sch-cluster circle { fill: none; stroke: var(--theia-foreground); stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.lf-sch-cluster .lf-sch-fill { fill: var(--theia-foreground); stroke-width: 0.6; }
+.lf-sch-cluster .lf-sch-edge { stroke: var(--theia-descriptionForeground); stroke-width: 1.1; }
+.lf-sch-cluster .lf-sch-dot, .lf-sch-dot { fill: var(--theia-descriptionForeground); stroke: none; }
+.lf-sch-cluster .lf-sch-group { fill: none; stroke: var(--theia-descriptionForeground); stroke-opacity: 0.55; stroke-dasharray: 5 3; stroke-width: 1; }
+.lf-sch-cluster .lf-sch-part-hit { fill: transparent; stroke: none; cursor: pointer; }
+.lf-sch-part:hover .lf-sch-part-hit { fill: var(--theia-list-hoverBackground); }
+.lf-sch-part.lf-sch-selected .lf-sch-part-hit { fill: var(--theia-list-hoverBackground); stroke: var(--theia-focusBorder); stroke-width: 1.4; }
+.lf-sch-cluster .lf-sch-supply path { stroke: var(--theia-descriptionForeground); }
+.lf-sch-cluster .lf-sch-supply text { font-size: 10px; fill: var(--theia-descriptionForeground); stroke: none; }
+.lf-sch-cluster text { stroke: none; pointer-events: none; }
+
+
+/* ---- 顶栏：左边 LightningPhi 标识，右上角汉堡按钮展开主菜单（原菜单栏藏起来） ---- */
+
+body.lf-has-header #theia-top-panel { display: flex; align-items: stretch; min-height: 40px; }
+/* Theia 自己的菜单栏和左上角图标都藏起来（菜单从汉堡按钮打开） */
+body.lf-has-header #theia-top-panel > .lm-MenuBar,
+body.lf-has-header #theia-top-panel > .theia-icon { display: none; }
+.lf-header {
+    --lf-accent: #33e0e0;
+    --lf-accent-glow: rgba(51, 224, 224, 0.35);
+    /* 汉堡按钮和左侧导航栏同宽，图标上下对齐 */
+    --lf-nav-width: var(--theia-private-sidebar-tab-width, 48px);
+    flex: 1; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 0;
+    background: var(--theia-titleBar-activeBackground, var(--theia-menubar-background, var(--theia-sideBar-background)));
+    color: var(--theia-titleBar-activeForeground, var(--theia-foreground));
+    border-bottom: 1px solid var(--theia-titleBar-border, var(--theia-panel-border, transparent));
+}
+body.theia-light .lf-header, body.theia-hcLight .lf-header {
+    --lf-accent: #0b8f99;
+    --lf-accent-glow: transparent;
+}
+.lf-brand { display: flex; align-items: center; gap: 8px; font-family: var(--theia-code-font-family, monospace); user-select: none; }
+.lf-brand-mark { width: 16px; height: 16px; fill: var(--lf-accent); filter: drop-shadow(0 0 4px var(--lf-accent-glow)); }
+.lf-brand-name { font-weight: 700; font-size: 15px; letter-spacing: .03em; }
+.lf-brand-tm { font-size: 10px; color: var(--theia-descriptionForeground); vertical-align: super; }
+.lf-header .lf-grow { flex: 1; }
+.lf-header-button {
+    display: flex; align-items: center; justify-content: center; width: 34px; height: 32px;
+    background: transparent; border: none; border-radius: 4px; color: inherit; cursor: pointer; padding: 0;
+}
+.lf-header-button.lf-header-menu { width: var(--lf-nav-width); height: 100%; border-radius: 0; }
+.lf-header-button:hover, .lf-header-button.lf-active { background: var(--theia-toolbar-hoverBackground, var(--theia-list-hoverBackground)); }
+.lf-header-button .codicon { font-size: 20px; }
+.lf-header-button.lf-header-menu .codicon { font-size: 24px; }
+
+/* Layout 视图 Library 页：选中器件下面的参数表单 */
+.lf-gf-form { padding: 6px 12px 10px 34px; background: var(--theia-list-inactiveSelectionBackground); }
+.lf-gf-params { display: grid; grid-template-columns: minmax(80px, 45%) 1fr; gap: 3px 8px; align-items: center; }
+.lf-gf-param { display: contents; }
+.lf-gf-param-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--theia-code-font-family); font-size: 11px; }
+.lf-gf-param.lf-dirty .lf-gf-param-name { color: var(--theia-textLink-foreground); }
+.lf-gf-param .theia-input { min-width: 0; width: 100%; box-sizing: border-box; }
+.lf-gf-param input[type=checkbox] { justify-self: start; }
+.lf-gf-actions { margin-top: 8px; }
+.lf-gf-form .lf-pane-error, .lf-gf-form .lf-pane-status { margin: 6px 0 0; padding: 0; }
+.lf-row-badge { font-size: 13px; color: var(--theia-descriptionForeground); flex: none; }
+
+/* DSE：运行记录选择、选定点、表格里的标记 */
+.lf-dse-title .lf-run-select { max-width: 360px; font-size: 12px; }
+.lf-selected-line { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-selected-line .codicon { color: var(--theia-charts-yellow, #d4a72c); font-size: 12px; vertical-align: text-bottom; }
+.lf-point-tag { margin-left: 6px; font-size: 10px; padding: 0 4px; border-radius: 3px; border: 1px solid var(--theia-panel-border); color: var(--theia-descriptionForeground); }
+.lf-point-tag.lf-point-selected { border-color: var(--theia-charts-yellow, #d4a72c); color: var(--theia-foreground); }
+.lf-point-tag .codicon { font-size: 10px; color: var(--theia-charts-yellow, #d4a72c); margin-right: 2px; vertical-align: -1px; }
+.lf-show-more { padding: 8px; text-align: center; }
+.lf-dse-header .lf-ok { color: var(--theia-testing-iconPassed); }
+.lf-dse-header .lf-warn { color: var(--theia-editorWarning-foreground); }
+
+/* Architect：基线、schema 说明、约束表 */
+.lf-architect .lf-baseline { flex: 1; min-width: 0; }
+.lf-architect .lf-param-base {
+    flex: none; font-size: 10px; line-height: 14px; padding: 0 4px; border-radius: 3px;
+    background: var(--theia-badge-background); color: var(--theia-badge-foreground); opacity: .8;
+}
+.lf-architect .lf-param-doc { font-size: 11px; line-height: 1.45; color: var(--theia-foreground); padding-top: 4px; }
+.lf-architect .lf-code { font-family: var(--theia-code-font-family); }
+.lf-architect .lf-tag-accent { border-color: var(--theia-focusBorder); color: var(--theia-focusBorder); margin-left: 4px; }
+.lf-architect .lf-kv { border-collapse: collapse; width: 100%; font-size: 12px; }
+.lf-architect .lf-kv td { padding: 2px 0; vertical-align: top; }
+.lf-architect .lf-kv td:first-child { font-family: var(--theia-code-font-family); font-size: 11px; color: var(--theia-descriptionForeground); padding-right: 8px; white-space: nowrap; }
+.lf-architect .lf-flush { margin: 0; }
+.lf-points tr.lf-pinned td { border-bottom: 2px solid var(--theia-focusBorder); }
+
+.lf-workload .lf-kind { letter-spacing: 0.02em; }
+.lf-workload-header .codicon { font-size: 13px; vertical-align: middle; }
+.lf-workload-problems { padding: 16px 20px; overflow: auto; max-width: 820px; }
+.lf-workload-problems h3 { margin: 0 0 10px; font-size: 1.1em; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.lf-workload-problems h3 .codicon { color: var(--theia-errorForeground); }
+.lf-problem-list { list-style: none; margin: 0 0 12px; padding: 0; }
+.lf-problem-list li { display: flex; gap: 6px; align-items: flex-start; padding: 3px 0; }
+.lf-problem-list li .codicon { flex: none; margin-top: 2px; }
+.lf-problem-list .lf-problem-text { color: var(--theia-foreground); }
+.lf-workload-problems .lf-fix {
+    border-left: 3px solid var(--theia-textLink-foreground);
+    background: var(--theia-textBlockQuote-background);
+    padding: 6px 12px; margin: 12px 0;
+}
+.lf-workload-problems .lf-fix p { margin: 4px 0 0; }
+.lf-workload-problems .lf-fix-title { font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.lf-workload-problems .lf-searched { margin: 8px 0 12px; }
+.lf-workload-problems .lf-searched summary { cursor: pointer; }
+.lf-workload-problems .lf-searched ul { margin: 4px 0 0; padding-left: 20px; }
+.lf-workload-problems .lf-problem-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.lf-workload .lf-netron-issue { padding: 4px 12px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--theia-panel-border); }
+
+/* ---- Architecture 框图页（结构骨架） ---- */
+.lf-architecture { height: 100%; }
+.lf-architecture .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-architecture .lf-warn { color: var(--theia-editorWarning-foreground); }
+.lf-architecture .lf-error { color: var(--theia-errorForeground); }
+.lf-architecture .lf-link { color: var(--theia-textLink-foreground); cursor: pointer; }
+.lf-architecture .lf-grow { flex: 1; }
+.lf-architecture .lf-small { min-width: 0; padding: 0 10px; margin: 0; }
+.lf-architecture .theia-button .codicon { font-size: 12px; vertical-align: middle; margin-right: 2px; }
+.lf-arch-layout { display: flex; flex-direction: column; height: 100%; }
+.lf-arch-header { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--theia-panel-border); flex-wrap: wrap; }
+.lf-arch-body { flex: 1; min-height: 0; display: flex; }
+.lf-arch-canvas-wrap { flex: 1; min-width: 0; position: relative; display: flex; }
+.lf-arch-msg { position: absolute; top: 8px; left: 12px; }
+.lf-arch-canvas { flex: 1; width: 100%; height: 100%; cursor: grab; background: var(--theia-editor-background); user-select: none; }
+.lf-arch-canvas:active { cursor: grabbing; }
+.lf-arch-empty { padding: 20px 24px; max-width: 760px; }
+.lf-arch-empty h3 { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; font-weight: 600; }
+
+.lf-architecture {
+    --lf-arch-offchip: var(--theia-charts-purple, #a371f7);
+    --lf-arch-memory: var(--theia-charts-blue, #3794ff);
+    --lf-arch-logic: var(--theia-charts-green, #89d185);
+    --lf-arch-array: var(--theia-charts-orange, #d18616);
+    --lf-arch-control: var(--theia-descriptionForeground);
+    --lf-arch-group: var(--theia-panel-border);
+}
+.lf-arch-block { cursor: pointer; }
+.lf-arch-block .lf-arch-body {
+    --c: var(--lf-arch-logic);
+    fill: color-mix(in srgb, var(--c) 14%, var(--theia-editor-background));
+    stroke: color-mix(in srgb, var(--c) 70%, var(--theia-editor-foreground));
+    stroke-width: 1.2;
+}
+.lf-arch-block .lf-arch-stack { fill: var(--theia-editor-background); stroke: var(--theia-panel-border); stroke-width: 1; }
+.lf-arch-k-offchip .lf-arch-body { --c: var(--lf-arch-offchip); }
+.lf-arch-k-memory .lf-arch-body { --c: var(--lf-arch-memory); }
+.lf-arch-k-logic .lf-arch-body { --c: var(--lf-arch-logic); }
+.lf-arch-k-array .lf-arch-body { --c: var(--lf-arch-array); }
+.lf-arch-k-control .lf-arch-body { --c: var(--lf-arch-control); stroke-dasharray: 4 3; }
+.lf-arch-k-group .lf-arch-body { --c: var(--lf-arch-group); }
+.lf-arch-compound .lf-arch-body { fill: color-mix(in srgb, var(--c) 5%, var(--theia-editor-background)); }
+.lf-arch-block:hover .lf-arch-body { stroke-width: 2; }
+.lf-arch-selected .lf-arch-body { stroke: var(--theia-focusBorder); stroke-width: 2.4; }
+.lf-arch-uncertain .lf-arch-body, .lf-arch-edge.lf-arch-uncertain { stroke-dasharray: 2 3; opacity: 0.7; }
+.lf-arch-label { font-size: 12px; font-weight: 600; fill: var(--theia-editor-foreground); pointer-events: none; }
+.lf-arch-repeat { font-weight: 700; fill: var(--theia-textLink-foreground); }
+.lf-arch-sub { font-size: 10.5px; fill: var(--theia-descriptionForeground); pointer-events: none; font-family: var(--theia-code-font-family); }
+.lf-arch-twisty { font-size: 11px; fill: var(--theia-descriptionForeground); cursor: pointer; }
+.lf-arch-edge { fill: none; stroke: var(--theia-editor-foreground); stroke-opacity: 0.55; stroke-width: 1.3; }
+.lf-arch-edge.lf-arch-ctrl { stroke-dasharray: 5 4; stroke-opacity: 0.4; }
+.lf-arch-arrowhead { fill: var(--theia-editor-foreground); fill-opacity: 0.6; }
+.lf-arch-focus .lf-arch-edge:not(.lf-arch-hot) { stroke-opacity: 0.15; }
+.lf-arch-edge.lf-arch-hot { stroke: var(--theia-focusBorder); stroke-opacity: 1; stroke-width: 2; }
+.lf-arch-edge-label { font-size: 10px; fill: var(--theia-descriptionForeground); pointer-events: none; font-family: var(--theia-code-font-family); }
+
+.lf-arch-details { width: 300px; flex: none; overflow: auto; padding: 12px 14px; border-left: 1px solid var(--theia-panel-border); font-size: var(--theia-ui-font-size1); }
+.lf-arch-details p { margin: 6px 0; }
+.lf-arch-details-title { font-weight: 600; font-size: 1.1em; margin-bottom: 4px; }
+.lf-arch-path { font-weight: normal; font-family: var(--theia-code-font-family); font-size: 0.85em; }
+.lf-arch-details-sub { margin: 12px 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--theia-descriptionForeground); }
+.lf-arch-params { border-collapse: collapse; width: 100%; }
+.lf-arch-params td { padding: 2px 6px 2px 0; vertical-align: top; }
+.lf-arch-params .lf-code { font-family: var(--theia-code-font-family); }
+.lf-arch-swept { color: var(--theia-textLink-foreground); }
+.lf-arch-fact { display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; margin: 3px 0; }
+.lf-arch-fact > span:first-child { color: var(--theia-descriptionForeground); min-width: 64px; }
+.lf-arch-fact code, .lf-arch-absent code { font-size: 0.92em; }
+.lf-arch-absent { margin: 0; padding-left: 16px; }
+.lf-arch-err { font-size: 0.92em; margin: 2px 0; }
+.lf-arch-back { margin-top: 14px !important; }
+.lf-arch-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 8px 0; }
+.lf-arch-legend span { display: inline-flex; align-items: center; gap: 4px; }
+.lf-arch-swatch { display: inline-block; width: 14px; height: 10px; border-radius: 2px; border: 1.2px solid; }
+.lf-arch-swatch.lf-arch-k-offchip { border-color: var(--lf-arch-offchip); background: color-mix(in srgb, var(--lf-arch-offchip) 20%, transparent); }
+.lf-arch-swatch.lf-arch-k-memory { border-color: var(--lf-arch-memory); background: color-mix(in srgb, var(--lf-arch-memory) 20%, transparent); }
+.lf-arch-swatch.lf-arch-k-logic { border-color: var(--lf-arch-logic); background: color-mix(in srgb, var(--lf-arch-logic) 20%, transparent); }
+.lf-arch-swatch.lf-arch-k-array { border-color: var(--lf-arch-array); background: color-mix(in srgb, var(--lf-arch-array) 20%, transparent); }
+.lf-arch-swatch.lf-arch-k-control { border-color: var(--lf-arch-control); border-style: dashed; }
+.lf-arch-swatch.lf-arch-dashed { border: none; border-top: 1.5px dashed var(--theia-descriptionForeground); height: 0; }
+
+/* ---- LightningAgent ---- */
+.lf-agent-group { padding: 6px 12px 2px 20px; font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--theia-descriptionForeground); }
+.lf-agent-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: middle; background: var(--theia-descriptionForeground); opacity: 0.5; }
+.lf-agent-dot.lf-agent-ok { background: var(--theia-testing-iconPassed, #388a34); opacity: 1; }
+.lf-agent-dot.lf-agent-warn { background: var(--theia-editorWarning-foreground); opacity: 1; }
+.lf-agent-dot.lf-agent-error { background: var(--theia-errorForeground); opacity: 1; }
+.lf-agent-chat { height: 100%; }
+
+.lf-requirements { height: 100%; }
+.lf-requirements .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-requirements .lf-error { color: var(--theia-errorForeground); }
+.lf-requirements .lf-link { color: var(--theia-textLink-foreground); cursor: pointer; }
+.lf-requirements .lf-grow { flex: 1; }
+.lf-req-empty { padding: 20px 24px; max-width: 640px; }
+.lf-req-empty h3 { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; font-weight: 600; }
+.lf-req-page { display: flex; flex-direction: column; height: 100%; }
+.lf-req-header { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-bottom: 1px solid var(--theia-panel-border); flex-wrap: wrap; }
+.lf-req-name { font-size: 1.15em; font-weight: 600; min-width: 160px; flex: 0 1 280px; }
+.lf-req-workload { display: inline-flex; align-items: center; gap: 6px; color: var(--theia-descriptionForeground); }
+.lf-req-workload input { width: 120px; }
+/* 会话名、workload 是可以直接改的：平时一条淡边框，悬停 / 聚焦时加深（没有边框时看起来像普通文字或占位符） */
+.lf-req-name, .lf-req-workload input {
+    border: 1px solid var(--theia-input-border, var(--theia-panel-border)) !important;
+    border-radius: 3px; padding: 2px 6px;
+}
+.lf-req-name:hover, .lf-req-workload input:hover { border-color: var(--theia-focusBorder) !important; }
+.lf-req-body { flex: 1; overflow: auto; padding: 4px 14px 12px; }
+.lf-req-group { margin-top: 10px; }
+.lf-req-group-head { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+    color: var(--theia-descriptionForeground); padding: 4px 0; border-bottom: 1px solid var(--theia-panel-border); }
+.lf-req-group-head .lf-icon-action { margin-left: auto; }
+.lf-req-table { width: 100%; border-collapse: collapse; }
+.lf-req-table td { padding: 2px 4px; vertical-align: middle; }
+.lf-req-table input, .lf-req-question input { width: 100%; box-sizing: border-box; background: transparent; border-color: transparent; }
+.lf-req-table input:hover, .lf-req-question input:hover { border-color: var(--theia-input-border, var(--theia-panel-border)); }
+.lf-req-table input:focus, .lf-req-question input:focus { background: var(--theia-input-background); }
+.lf-req-status { width: 22px; }
+.lf-req-status .codicon { cursor: pointer; }
+.lf-req-confirmed .lf-req-status .codicon { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-req-proposed .lf-req-status .codicon { color: var(--theia-editorWarning-foreground); }
+.lf-req-proposed { background: color-mix(in srgb, var(--theia-editorWarning-foreground) 7%, transparent); }
+.lf-req-key { width: 32%; }
+.lf-req-key .lf-req-id { font-family: var(--theia-code-font-family); font-size: 0.85em; color: var(--theia-descriptionForeground); }
+.lf-req-op { width: 58px; }
+.lf-req-op select { min-width: 0; width: 54px; }
+.lf-req-value { width: 14%; }
+.lf-req-unit { width: 10%; }
+.lf-req-quote { width: 22%; font-size: 0.9em; }
+.lf-user-quote { display: inline-flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; }
+.lf-user-quote-text { font-style: italic; color: var(--theia-descriptionForeground); }
+.lf-quote-unverified { display: inline-flex; gap: 3px; align-items: center; padding: 0 5px; border-radius: 3px; font-weight: 600; white-space: nowrap;
+    color: var(--theia-editorWarning-foreground); border: 1px solid var(--theia-editorWarning-foreground); }
+.lf-proposal-quote { margin: 2px 0 4px; font-size: 0.92em; }
+.lf-req-src { width: 20px; text-align: center; }
+.lf-req-del { width: 64px; text-align: right; white-space: nowrap; }
+.lf-req-del .lf-icon-action { margin-left: 4px; }
+.lf-req-was { font-size: 0.85em; color: var(--theia-descriptionForeground); padding-left: 6px; }
+.lf-req-question { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.lf-req-question > .codicon:first-child { cursor: pointer; }
+.lf-req-footer { display: flex; align-items: center; gap: 12px; padding: 8px 14px; border-top: 1px solid var(--theia-panel-border); }
+.lf-req-footer .codicon { vertical-align: middle; }
+.lf-req-flash { animation: lf-req-flash 1.2s ease-out; }
+@keyframes lf-req-flash { from { background: color-mix(in srgb, var(--theia-focusBorder) 30%, transparent); } }
+.lf-req-footer .theia-button { white-space: nowrap; flex: none; }
+
+/* 聊天里的需求提议卡片 */
+.lf-proposal { border: 1px solid var(--theia-panel-border); border-left: 3px solid var(--theia-editorWarning-foreground); border-radius: 4px;
+    padding: 6px 10px; margin: 6px 0; background: var(--theia-editor-background); }
+.lf-proposal-confirmed { border-left-color: var(--theia-testing-iconPassed, #388a34); }
+.lf-proposal-rejected { border-left-color: var(--theia-descriptionForeground); opacity: 0.7; }
+.lf-proposal-rejected .lf-proposal-value b { text-decoration: line-through; }
+.lf-proposal-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.lf-proposal-group { font-size: 11px; text-transform: uppercase; color: var(--theia-descriptionForeground); }
+.lf-proposal-label { font-weight: 600; }
+.lf-proposal-id { font-size: 0.85em; color: var(--theia-descriptionForeground); }
+.lf-proposal-value { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 4px 0; }
+.lf-proposal-was { color: var(--theia-descriptionForeground); text-decoration: line-through; }
+.lf-proposal-note { color: var(--theia-descriptionForeground); font-size: 0.92em; }
+.lf-proposal-actions { display: flex; gap: 6px; align-items: center; }
+.lf-proposal-actions .theia-button { min-width: 0; padding: 0 10px; margin: 0; }
+.lf-proposal-actions .codicon { font-size: 12px; vertical-align: middle; }
+.lf-proposal-state { color: var(--theia-descriptionForeground); display: inline-flex; gap: 4px; align-items: center; }
+.lf-proposal-ok { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-proposal-question { display: flex; gap: 6px; align-items: center; border-left-color: var(--theia-textLink-foreground); }
+
+/* Home 和 LightningAgent 范围不显示顶栏的 AI Chat 开关（LightningAgent 有自己的对话） */
+body[data-lf-scope="home"] .lf-header-chat,
+body[data-lf-scope="agent"] .lf-header-chat { display: none; }
+.lf-agent-workspace { height: 100%; }
+.lf-agent-split > .lm-SplitPanel-handle { background: var(--theia-panel-border); }
+
+/* ---- LightningPDS ---- */
+.lf-pds-facts { padding: 2px 12px 6px 36px; font-size: 12px; color: var(--theia-descriptionForeground); }
+.lf-pds-facts > div { display: flex; gap: 6px; line-height: 1.6; min-width: 0; }
+.lf-pds-facts code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-pds-facts > div > span:first-child { min-width: 74px; }
+.lf-pds-facts code { font-size: 0.92em; }
+.lf-pds-objectives { padding: 4px 10px 8px 20px; }
+.lf-pds-sub { font-weight: 600; margin: 2px 0 6px; }
+.lf-pds-obj { padding: 3px 0; }
+.lf-pds-obj-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-pds-obj-name code { font-size: 10.5px; color: var(--theia-descriptionForeground); }
+.lf-pds-obj-ctl { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
+.lf-pds-obj select { min-width: 0; width: 38px; padding: 0; }
+.lf-pds-obj input { width: 60px; border: 1px solid var(--theia-input-border, var(--theia-panel-border)); background: var(--theia-input-background); }
+.lf-pds-obj-unit { width: 34px; font-size: 11px; }
+.lf-pds-src { font-size: 10px; padding: 0 4px; border-radius: 3px; color: var(--theia-descriptionForeground); border: 1px solid var(--theia-panel-border); white-space: nowrap; }
+.lf-pds-src.lf-pds-changed { color: var(--theia-editorWarning-foreground); border-color: var(--theia-editorWarning-foreground); }
+.lf-pds-add { margin: 6px 0; }
+.lf-pds-add select { width: 100%; }
+.lf-pds-open { display: inline-block; margin-top: 4px; }
+.lf-pds-part .lf-muted, .lf-pds-design .lf-muted, .lf-pds-structure .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-pds-part .lf-link, .lf-pds-design .lf-link, .lf-pds-structure .lf-link { color: var(--theia-textLink-foreground); cursor: pointer; }
+.lf-pds-design .lf-warn, .lf-pds-structure .lf-warn { color: var(--theia-editorWarning-foreground); }
+.lf-pds-design .lf-error { color: var(--theia-errorForeground); }
+.lf-pds-design, .lf-pds-structure { height: 100%; }
+.lf-pds-page { display: flex; flex-direction: column; height: 100%; }
+.lf-pds-header { display: flex; align-items: center; gap: 12px; padding: 8px 16px; border-bottom: 1px solid var(--theia-panel-border); flex-wrap: wrap; }
+.lf-pds-header .lf-grow { flex: 1; }
+.lf-pds-header .lf-small, .lf-pds-actions .theia-button { min-width: 0; padding: 0 10px; margin: 0; }
+.lf-pds-header .codicon, .lf-pds-actions .codicon { font-size: 12px; vertical-align: middle; margin-right: 3px; }
+.lf-pds-field { display: inline-flex; align-items: center; gap: 6px; color: var(--theia-descriptionForeground); }
+.lf-pds-body { flex: 1; overflow: auto; padding: 12px 16px; }
+.lf-pds-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.lf-pds-params { border-collapse: collapse; margin: 4px 0 12px; }
+.lf-pds-params td { padding: 3px 12px 3px 0; }
+.lf-pds-params .lf-code { font-family: var(--theia-code-font-family); }
+.lf-pds-params input.theia-input { width: 160px; border: 1px solid var(--theia-input-border, var(--theia-panel-border)); background: var(--theia-input-background); padding: 2px 6px; }
+.lf-pds-changed-row .lf-code { color: var(--theia-textLink-foreground); font-weight: 600; }
+.lf-pds-actions { display: flex; align-items: center; gap: 12px; }
+.lf-pds-err { margin-top: 8px; white-space: pre-wrap; }
+.lf-pds-placeholder { display: flex; gap: 12px; max-width: 720px; padding: 12px; border: 1px dashed var(--theia-panel-border); border-radius: 6px; }
+.lf-pds-placeholder > .codicon { font-size: 24px; color: var(--theia-descriptionForeground); }
+.lf-pds-placeholder p { margin: 6px 0 0; }
+.lf-pds-structure-header { flex: none; }
+.lf-pds-structure .lf-layout-viewer iframe { width: 100%; height: 100%; border: none; }
+.lf-pds-structure { display: flex; flex-direction: column; }
+.lf-pds-structure > .lf-layout-viewer, .lf-pds-structure > .lf-dse-empty { flex: 1; min-height: 0; }
+.lf-pds-optimization { height: 100%; }
+.lf-pds-optimization .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-pds-cols { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.lf-pds-config { width: 320px; flex: none; }
+.lf-pds-config-title { font-weight: 600; margin: 10px 0 4px; }
+.lf-pds-config-title:first-child { margin-top: 0; }
+.lf-pds-kv { display: flex; align-items: center; gap: 6px; padding: 2px 0; }
+.lf-pds-kv > span:first-child { min-width: 100px; color: var(--theia-descriptionForeground); display: inline-flex; align-items: center; gap: 5px; }
+.lf-pds-kv input.theia-input { border: 1px solid var(--theia-input-border, var(--theia-panel-border)); background: var(--theia-input-background); padding: 1px 4px; }
+.lf-pds-adjoint .lf-pds-actions { margin-top: 14px; flex-wrap: wrap; }
+.lf-pds-region { flex: 1; min-width: 320px; }
+.lf-pds-swatch { display: inline-block; width: 12px; height: 3px; border-radius: 1px; vertical-align: middle; }
+.lf-pds-swatch-total { background: var(--theia-editor-foreground); height: 3px; }
+.lf-pds-heat { margin: 8px 0; }
+.lf-pds-heat-box { position: relative; border: 1px solid var(--theia-panel-border); }
+.lf-pds-heat canvas { image-rendering: pixelated; display: block; }
+.lf-pds-heat figcaption { font-size: 11.5px; margin-top: 4px; }
+.lf-pds-seg { display: inline-flex; }
+.lf-pds-legend { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; font-size: 12px; }
+.lf-pds-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.lf-pds-chart .lf-pds-grid { stroke: var(--theia-panel-border); }
+.lf-pds-chart .lf-pds-axis { font-size: 10.5px; fill: var(--theia-descriptionForeground); }
+.lf-pds-chart .lf-pds-beta { stroke: var(--theia-descriptionForeground); stroke-dasharray: 2 3; opacity: .6; }
+.lf-pds-chart .lf-pds-target { stroke-dasharray: 6 4; opacity: .7; }
+.lf-pds-chart .lf-pds-series { fill: none; stroke-width: 1.6; }
+.lf-pds-chart .lf-pds-total { fill: none; stroke: var(--theia-editor-foreground); stroke-width: 2.2; }
+.lf-pds-summary { margin-top: 10px; border-collapse: collapse; font-size: 12.5px; }
+.lf-pds-summary td { padding: 2px 16px 2px 0; }
+.lf-pds-summary td:first-child { color: var(--theia-descriptionForeground); }
+.lf-pds-status { font-size: 11px; padding: 0 6px; border-radius: 3px; border: 1px solid var(--theia-panel-border); }
+.lf-pds-status.lf-pds-running { color: var(--theia-editorWarning-foreground); border-color: var(--theia-editorWarning-foreground); }
+.lf-pds-status.lf-pds-done { color: var(--theia-testing-iconPassed, #388a34); border-color: var(--theia-testing-iconPassed, #388a34); }
+.lf-pds-status.lf-pds-failed { color: var(--theia-errorForeground); border-color: var(--theia-errorForeground); }
+.lf-pds-fields { height: 100%; }
+.lf-pds-fields .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-pds-fields .lf-error { color: var(--theia-errorForeground); }
+.lf-pds-num { width: 56px; border: 1px solid var(--theia-input-border, var(--theia-panel-border)); background: var(--theia-input-background); }
+.lf-pds-fieldrow { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+
+/* 顶栏 logo 右边是当前工作区的名字（比正文大）；视图名在各自侧栏的标题栏里 */
+.lf-header-sep { width: 1px; height: 18px; margin: 0 14px; background: var(--theia-panel-border); flex: none; }
+.lf-header-workspace { font-size: 16px; font-weight: 600; white-space: nowrap; user-select: none; }
+
+/* LightningPDS PIC Spec Diagram 标签页 */
+.lf-pds-circuit { height: 100%; }
+.lf-pds-circuit .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-pds-circuit .lf-warn { color: var(--theia-editorWarning-foreground); margin: 4px 0; }
+.lf-pds-circuit { --lf-st-done: var(--theia-testing-iconPassed, #388a34); --lf-st-task: var(--theia-editorWarning-foreground, #bf8803);
+  --lf-st-none: var(--theia-descriptionForeground); --lf-st-stale: var(--theia-charts-orange, #d18616); }
+.lf-pds-bom { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.lf-pds-bom-item { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 12px; cursor: pointer;
+  border: 1px solid var(--theia-panel-border); background: var(--theia-editor-background); color: var(--theia-foreground); font-size: 12.5px; }
+.lf-pds-bom-item:hover { border-color: var(--theia-focusBorder); }
+.lf-pds-extra { border-style: dashed; }
+.lf-pds-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--lf-st, var(--lf-st-none)); }
+.lf-pds-st-done { --lf-st: var(--lf-st-done); }
+.lf-pds-st-stale { --lf-st: var(--lf-st-stale); }
+.lf-pds-st-task { --lf-st: var(--lf-st-task); }
+.lf-pds-st-none, .lf-pds-st-missing { --lf-st: var(--lf-st-none); }
+.lf-pds-circuit-row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+.lf-pds-mesh { border: 1px solid var(--theia-panel-border); border-radius: 4px; background: var(--theia-editor-background); }
+.lf-pds-wg { stroke: var(--theia-descriptionForeground); stroke-width: 1.4; opacity: .7; }
+.lf-pds-dev { cursor: pointer; }
+.lf-pds-dev rect, .lf-pds-dev path { fill: color-mix(in srgb, var(--lf-st, var(--lf-st-none)) 18%, var(--theia-editor-background));
+  stroke: var(--lf-st, var(--lf-st-none)); stroke-width: 1.3; }
+.lf-pds-dev:hover rect, .lf-pds-dev:hover path { stroke-width: 2.2; }
+.lf-pds-dev.lf-pds-sel rect { stroke: var(--theia-focusBorder); stroke-width: 2.6; }
+.lf-pds-dev-label { font-size: 10.5px; fill: var(--theia-editor-foreground); pointer-events: none; font-weight: 600; }
+.lf-pds-unit { min-width: 380px; }
+.lf-pds-unit-svg { border: 1px solid var(--theia-panel-border); border-radius: 4px; background: var(--theia-editor-background); }
+.lf-pds-unit-note { font-size: 12px; margin-top: 4px; max-width: 380px; }
+.lf-pds-circuit .lf-pds-legend { margin-top: 12px; }
+.lf-pds-circuit .lf-pds-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.lf-pds-state { display: inline-flex; align-items: center; gap: 3px; }
+.lf-pds-state .codicon { font-size: 12px; }
+.lf-pds-state .codicon-pass-filled { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-pds-state .codicon-warning { color: var(--theia-editorWarning-foreground); }
+.lf-pds-state .codicon-error { color: var(--theia-errorForeground); }
+.lf-pds-runnote { padding: 4px 12px; font-size: 11.5px; color: var(--theia-descriptionForeground); }
+.lf-pds-loadrun { padding: 4px 12px; font-size: 11.5px; }
+.lf-pds-specline { padding: 0 12px 2px 46px; font-size: 11.5px; color: var(--theia-descriptionForeground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lf-pds-proto { font-size: 11.5px; color: var(--theia-editorWarning-foreground); margin: 2px 0 8px; display: flex; gap: 4px; align-items: flex-start; }
+.lf-pds-proto .codicon { font-size: 13px; margin-top: 1px; }
+
+/* Stage Results 标签页：每个环节一节，指标表每行带来源 */
+/* 窄窗口：列名换行、收紧内边距，让宽表放进主区域 */
+/* LightningDSE 光链路 kind：固定的结果性质横幅、Report 页、交接面板 */
+.lf-dse-nature { margin: 0 0 8px; padding: 6px 8px; font-size: 12.5px; border-left: 3px solid var(--theia-editorWarning-foreground, #cca700); background: var(--theia-editorWidget-background); }
+.lf-dse-nature .codicon-warning { color: var(--theia-editorWarning-foreground, #cca700); }
+.lf-dse-nature > .lf-muted { margin-top: 2px; }
+.lf-report-page { padding: 8px 12px; overflow: auto; height: 100%; box-sizing: border-box; }
+.lf-report-section { margin: 0 0 14px; }
+.lf-report-section h3 { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
+.lf-report-kv td { padding: 1px 12px 1px 0; }
+.lf-dse-handoff-item { margin: 2px 0; font-size: 12.5px; word-break: break-all; }
+.lf-dse-handoff-item[data-present='true'] .codicon-check { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-dse-kind { padding-bottom: 0; }
+
+
+/* LightningAgent 的聊天：没有消息时的一句话说明（替代 Theia 的欢迎页）；输入框默认 5 行高（20px 行高 + 上下留白） */
+.lf-agent-chat-empty { padding: 24px 20px; color: var(--theia-descriptionForeground); line-height: 1.6; max-width: 640px; }
+.lf-agent-chat .theia-ChatInput-Editor { min-height: 112px; justify-content: flex-end; cursor: text; }
+
+/* 侧栏标题（视图名）：按原样的首字母大写显示，不转成全大写 */
+#theia-left-content-panel .theia-sidepanel-toolbar .theia-sidepanel-title { text-transform: none; font-size: 13px; font-weight: 600; }
+
+/* 顶栏：产品版本（logo 右边）、界面语言按钮上的语言代号 */
+.lf-isolation-badge {
+    display: inline-flex; align-items: center; gap: 5px; margin-left: 14px; padding: 2px 10px; flex: none;
+    font-size: 12px; font-weight: 700; white-space: nowrap; user-select: none; border-radius: 10px;
+    color: #1a1200; background: #f2b84b; border: 1px solid #b8801a;
+}
+.lf-isolation-badge .codicon { font-size: 14px; }
+.lf-header-release { margin-left: 10px; font-size: 12px; font-weight: 600; color: var(--theia-descriptionForeground); white-space: nowrap; user-select: none; }
+.lf-header-lang { width: auto !important; padding: 0 8px !important; gap: 4px; }
+.lf-header-lang-code { font-size: 11px; font-weight: 600; }
+
+/*
+ * 分段控件（互斥的一组按钮，如 Workload 的 Generated | Upstream、PDS 的 ε | |E|²、linear | dB）：
+ * 外面一圈边框、段间细分隔线；选中的一段（没有 secondary 类）填充主题按钮色，其余透明
+ */
+.lf-seg {
+  display: inline-flex; align-items: stretch; gap: 0; overflow: hidden; flex: none;
+  border: 1px solid var(--theia-button-background); border-radius: 4px;
+}
+.lf-seg > .theia-button {
+  margin: 0; min-width: 0; padding: 0 10px; border: none; border-radius: 0;
+  background: var(--theia-button-background); color: var(--theia-button-foreground);
+}
+.lf-seg > .theia-button + .theia-button { border-left: 1px solid var(--theia-button-background); }
+.lf-seg > .theia-button.secondary { background: transparent; color: var(--theia-foreground); }
+.lf-seg > .theia-button.secondary:hover:not(:disabled) { background: var(--theia-list-hoverBackground); }
+.lf-seg > .theia-button:disabled { opacity: .5; }
+
+/* Send to LightningDSE 的预览框（ P3） */
+.lf-handoff-dialog .dialogContent { min-width: 560px; max-width: 760px; }
+.lf-handoff { display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.lf-handoff-row { display: flex; align-items: center; gap: 10px; }
+.lf-handoff-row .theia-select { min-width: 200px; }
+.lf-handoff .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-handoff .lf-error { color: var(--theia-errorForeground); }
+.lf-handoff .lf-warn { color: var(--theia-editorWarning-foreground); }
+.lf-handoff-table { border-collapse: collapse; width: 100%; }
+.lf-handoff-table th, .lf-handoff-table td { text-align: left; padding: 4px 10px; border-bottom: 1px solid var(--theia-panel-border); }
+.lf-handoff-table th { font-weight: 600; }
+.lf-handoff-changed td:nth-child(3) { font-weight: 600; }
+.lf-handoff-skipped summary { cursor: pointer; color: var(--theia-descriptionForeground); }
+.lf-handoff-skipped ul { margin: 6px 0 0; padding-left: 18px; }
+
+/* 主区域里当前视图没有标签页时的提示（MainAreaScopeService 写 data-lf-empty） */
+#theia-main-content-panel[data-lf-empty]::after {
+    content: attr(data-lf-empty);
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 40px;
+    color: var(--theia-descriptionForeground); font-size: 13px; text-align: center; pointer-events: none;
+}
+/* LightningPDS 的操作按钮和旁边的输入框一样高 */
+.lf-pds-actions .theia-button { height: 26px; line-height: 26px; padding: 0 14px; }
+
+/* 标定：侧栏「标定」一行、DSE 标签页标题上的运行标定、fmax 不可信的点 */
+.lf-calib-line .codicon { font-size: 12px; vertical-align: middle; }
+.lf-calib-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; padding: 1px 8px; border-radius: 10px;
+    border: 1px solid var(--theia-panel-border); color: var(--theia-descriptionForeground); white-space: nowrap; }
+.lf-calib-chip.lf-warn { color: var(--theia-editorWarning-foreground); border-color: var(--theia-editorWarning-foreground); }
+.lf-calib-chip .codicon { font-size: 12px; }
+.lf-dot-hollow { background: transparent; border: 1.5px solid var(--viz-other); box-sizing: border-box; }
+.lf-legend-toggle { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.lf-legend-toggle input { margin: 0; }
+.lf-points td.lf-untrusted { color: var(--theia-editorWarning-foreground); }
+.lf-points td.lf-untrusted .codicon { font-size: 11px; vertical-align: middle; }
+.lf-calibration { height: 100%; }
+.lf-calibration .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-calibration .lf-link { color: var(--theia-textLink-foreground); cursor: pointer; }
+.lf-calibration .lf-warn { color: var(--theia-editorWarning-foreground); }
+.lf-calibration .lf-tag { padding: 1px 8px; border-radius: 10px; font-size: 11px; background: var(--theia-badge-background); color: var(--theia-badge-foreground); }
+.lf-calib-cards { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+.lf-calib-card { flex: 1 1 360px; max-width: 560px; border: 1px solid var(--theia-panel-border); border-radius: 6px; padding: 10px 14px; }
+.lf-calib-card.lf-active { border-color: var(--theia-focusBorder); }
+.lf-calib-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.lf-calib-name { font-weight: 600; }
+.lf-calib-card .theia-button.lf-small { margin: 0; min-width: 0; padding: 0 10px; }
+.lf-calib-notes { margin-top: 8px; font-size: 12px; }
+.lf-calib-notes summary { cursor: pointer; color: var(--theia-descriptionForeground); }
+.lf-calib-notes ul { margin: 4px 0; padding-left: 18px; }
+.lf-calib-compare { margin-bottom: 14px; }
+.lf-calib-delta { font-size: 11px; }
+
+/* Simulation 的整网仿真运行：Run 标签页、启动对话框 */
+.lf-sim-run { height: 100%; }
+.lf-sim-run .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-sim-run .lf-link { color: var(--theia-textLink-foreground); cursor: pointer; }
+.lf-sim-run .lf-error, .lf-sim-run .lf-bad { color: var(--theia-errorForeground); }
+.lf-sim-run .lf-good { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-sim-run .theia-button.lf-small { margin: 0; min-width: 0; padding: 0 10px; }
+.lf-sim-input { font-size: 11px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--theia-panel-border); color: var(--theia-descriptionForeground); }
+.lf-sim-verdict { padding: 6px 16px; font-size: 13px; border-bottom: 1px solid var(--theia-panel-border); }
+.lf-sim-verdict.lf-good .codicon { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-sim-verdict.lf-bad { color: var(--theia-errorForeground); }
+.lf-sim-tabs { padding: 6px 16px 0; }
+.lf-sim-table td.lf-num, .lf-sim-table th.lf-num { text-align: right; font-variant-numeric: tabular-nums; }
+.lf-sim-table .codicon { font-size: 13px; vertical-align: middle; }
+.lf-sim-table .lf-sim-state .codicon-pass-filled { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-sim-table .lf-sim-state .codicon-error { color: var(--theia-errorForeground); }
+.lf-sim-check { margin-right: 12px; white-space: nowrap; }
+.lf-sim-foot { margin-top: 8px; font-size: 12px; }
+.lf-run-stages { margin-top: 16px; }
+.lf-run-stages-title { font-weight: 600; font-size: 13px; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+.lf-run-stage-table .codicon { font-size: 13px; vertical-align: middle; }
+.lf-run-stage-badge .codicon { font-size: 13px; vertical-align: middle; }
+.lf-run-stage-ready .codicon-pass-filled { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-run-stage-failed .codicon-error { color: var(--theia-errorForeground); }
+.lf-run-stage-reason { font-size: 12px; }
+.lf-run-hybrid { display: inline-block; font-size: 12px; color: var(--theia-editorWarning-foreground); }
+.lf-run-hybrid .codicon { font-size: 12px; vertical-align: middle; }
+.lf-run-quota { display: block; font-size: 12px; margin-top: 2px; }
+.lf-run-quota-top { margin: 2px 0 0; padding-left: 20px; }
+.lf-run-quota-path { font-family: var(--theia-code-font-family); word-break: break-all; }
+.lf-run-quota-bytes { white-space: nowrap; }
+.lf-run-other-head { padding: 6px 8px 2px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+.lf-sim-log { display: flex; flex-direction: column; height: 100%; min-height: 300px; }
+.lf-sim-log-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.lf-sim-log-text { flex: 1; margin: 0; overflow: auto; padding: 8px 10px; font-family: var(--theia-code-font-family); font-size: 12px; line-height: 1.45;
+    background: var(--theia-editor-background); border: 1px solid var(--theia-panel-border); border-radius: 4px; white-space: pre-wrap; max-height: calc(100vh - 260px); }
+.lf-sim-launch .dialogContent { min-width: 520px; }
+.lf-sim-launch-body { display: flex; flex-direction: column; gap: 10px; font-size: 13px; }
+.lf-sim-launch-row { display: grid; grid-template-columns: 100px 1fr; align-items: center; gap: 10px; }
+.lf-sim-launch-checks { display: flex; gap: 16px; }
+.lf-sim-launch-note { font-size: 12px; line-height: 1.5; }
+/* 宽度按内容自适应、上限 720px（长说明换行；Theia 给 dialogBlock 写了内联 max-width: none，故用 !important）；超高时只滚内容区，标题与按钮常驻 */
+.lm-Widget.dialogOverlay.lf-stage-params .dialogBlock { width: max-content; min-width: min(560px, 90vw); max-width: min(720px, 90vw) !important; max-height: 90vh; }
+.lf-stage-params .dialogContent { min-width: 0; min-height: 0; max-height: 70vh; overflow-y: auto; }
+.lf-stage-params .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-stage-params .lf-bad { color: var(--theia-errorForeground); }
+.lf-stage-params .lf-good { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-stage-params .lf-code { font-family: var(--theia-code-font-family); }
+.lf-stage-params-fields { display: flex; flex-direction: column; gap: 8px; }
+.lf-stage-params-row .lf-sim-launch-row { grid-template-columns: 150px 1fr; }
+.lf-stage-params-label { font-family: var(--theia-code-font-family); }
+.lf-stage-params-key { font-size: 11px; }
+.lf-stage-params-control { display: flex; align-items: center; gap: 6px; }
+.lf-stage-params-control .theia-input, .lf-stage-params-control .theia-select { flex: 1; min-width: 0; }
+.lf-stage-params-hint, .lf-stage-params-desc, .lf-stage-params-err { font-size: 12px; line-height: 1.4; }
+.lf-stage-params-row > .lf-stage-params-desc, .lf-stage-params-row > .lf-stage-params-err { margin-left: 160px; }
+[data-testid='photonic-form'] .lf-stage-params-row .lf-sim-launch-row { grid-template-columns: 1fr; gap: 2px; align-items: stretch; }
+[data-testid='photonic-form'] .lf-stage-params-row > .lf-stage-params-desc, [data-testid='photonic-form'] .lf-stage-params-row > .lf-stage-params-err { margin-left: 0; }
+[data-testid='photonic-form'] .lf-stage-params-control { flex-wrap: wrap; }
+.lf-stage-params-invalid .theia-input, .lf-stage-params-invalid .theia-select { outline: 1px solid var(--theia-errorForeground); }
+.lf-stage-params-group { display: flex; flex-direction: column; gap: 8px; min-width: 0; margin: 0; padding: 6px 10px 8px; border: 1px solid var(--theia-panel-border); border-radius: 4px; }
+.lf-stage-params-group legend { font-family: var(--theia-code-font-family); padding: 0 4px; }
+.lf-stage-params-pre { margin: 2px 0 6px; padding: 6px 8px; max-height: 180px; overflow: auto; font-size: 12px; white-space: pre-wrap; word-break: break-all;
+    background: var(--theia-editor-background); border: 1px solid var(--theia-panel-border); border-radius: 4px; }
+.lf-simulation .lf-ok { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-simulation .lf-error { color: var(--theia-errorForeground); }
+
+/*
+ * 自定义图标（codicon 里没有的）：和 codicon 一样按字号取大小、用 currentColor 着色，用 mask 画 SVG。
+ * lf-photonic：LightningPDS 的 add-drop 微环滤波器（上下两条波导夹一个微环，集成光子学最常见的器件符号），取代原来的魔法棒
+ */
+.codicon.lf-icon { display: inline-block; width: 1em; height: 1em; background-color: currentColor; vertical-align: middle; }
+.codicon.lf-icon::before { content: '' !important; }
+.codicon.lf-photonic {
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'><path d='M2.5 4H21.5'/><path d='M2.5 20H21.5'/><circle cx='12' cy='12' r='5'/><path d='M4 17.6l1.5 1.2' stroke-width='1.3'/><path d='M20 6.4l-1.5-1.2' stroke-width='1.3'/></svg>") center / contain no-repeat;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'><path d='M2.5 4H21.5'/><path d='M2.5 20H21.5'/><circle cx='12' cy='12' r='5'/><path d='M4 17.6l1.5 1.2' stroke-width='1.3'/><path d='M20 6.4l-1.5-1.2' stroke-width='1.3'/></svg>") center / contain no-repeat;
+}
+.lf-pds-mismatch { font-size: 12px; color: var(--theia-editorWarning-foreground); margin: 4px 0 8px; display: flex; gap: 4px; align-items: flex-start; }
+.lf-pds-mismatch .codicon { margin-top: 1px; }
+.lf-pds-summary .lf-warn { color: var(--theia-editorWarning-foreground); }
+.lf-pds-note { font-size: 11.5px; margin: 2px 0 8px; }
+.lf-sim-draft { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+.lf-sim-draft-checks { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.lf-sim-draft .lf-warn { color: var(--theia-editorWarning-foreground); }
+.lf-sim-draft .lf-good { color: var(--theia-testing-iconPassed, var(--theia-charts-green)); }
+.lf-sim-draft .lf-bad { color: var(--theia-errorForeground); }
+.lf-sim-draft .lf-pds-config-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lf-sch-device > .lf-sch-body { fill: var(--theia-editor-background); }
+.lf-calib-check { margin-top: 18px; border-top: 1px solid var(--theia-panel-border); padding-top: 10px; }
+.lf-calib-check-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.lf-calib-check-head .lf-pds-config-title { margin: 0; }
+.lf-calib-check .theia-button.lf-small { margin: 0; min-width: 0; padding: 0 10px; }
+.lf-calib-check-note { font-size: 12px; margin: 4px 0 8px; }
+.lf-calib-check-table td, .lf-calib-check-table th { text-align: right; }
+.lf-calib-check-table td:first-child, .lf-calib-check-table th:first-child, .lf-calib-check-table td:last-child { text-align: left; }
+.lf-calib-fit { margin-top: 12px; }
+
+/* 结果版面：所有环节的图卡在一个网格里按宽度排 1–3 列，表格占整行；有图的分组不占盒子 */
+.lf-run-results { margin-top: 16px; }
+.lf-run-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(min(400px, 100%), calc((100% - 32px) / 3)), 1fr)); grid-auto-flow: row dense; column-gap: 16px; align-items: start; }
+.lf-run-grid > .lf-run-result-group { display: contents; }
+.lf-run-grid .lf-run-cell { min-width: 0; max-width: 960px; }
+.lf-run-grid .lf-run-cell-wide { grid-column: 1 / -1; max-width: none; }
+.lf-run-result-stage-cont { font-size: 12px; margin: 8px 0 2px; }
+.lf-run-result-stage { font-size: 12px; font-weight: 600; margin: 8px 0 2px; }
+.lf-run-specs { font-size: 12px; margin: 2px 0; display: flex; flex-wrap: wrap; gap: 0 8px; }
+.lf-run-artifact { margin: 8px 0 14px; }
+.lf-run-artifact figcaption { font-size: 12px; margin-bottom: 4px; }
+.lf-run-skipped { font-size: 12px; margin: 4px 0; }
+.lf-run-table-wrap { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+.lf-run-table { border-collapse: collapse; font-size: 12px; }
+.lf-run-table th, .lf-run-table td { border: 1px solid var(--theia-panel-border); padding: 2px 8px; text-align: left; white-space: nowrap; }
+.lf-run-table th { position: sticky; top: 0; background: var(--theia-editor-background); }
+.lf-run-image { max-width: 100%; height: auto; display: block; margin: 6px 0; background: #fff; }
+.lf-run-stage-actions { white-space: nowrap; }
+.lf-run-stage-actions .theia-button { margin-right: 6px; }
+.lf-run-stage-label { font-size: 11px; }
+/* 失败原因整段可见：表格单元格默认不换行，长原因会被右侧截掉（ 第 3 条） */
+.lf-run-table .lf-run-stage-reason { display: block; min-width: 280px; white-space: normal; overflow-wrap: anywhere; }
+.lf-info-tip { margin-left: 4px; font-size: 12px; opacity: 0.7; cursor: help; vertical-align: text-bottom; }
+
+.lf-run-grade { margin-top: 16px; }
+.lf-grade-help, .lf-grade-note { font-size: 12px; margin: 4px 0; }
+.lf-grade-form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 8px 0; }
+.lf-grade-form label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.lf-grade-result { margin-top: 8px; }
+.lf-grade-verdict { font-size: 14px; margin-bottom: 6px; }
+.lf-grade-verdict .codicon { vertical-align: middle; }
+.lf-grade-good .codicon, .lf-run-grade .lf-good { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-grade-bad .codicon, .lf-run-grade .lf-bad, .lf-grade-error { color: var(--theia-errorForeground); }
+.lf-grade-warn .codicon, .lf-grade-unavailable { color: var(--theia-editorWarning-foreground); }
+.lf-grade-table .codicon { font-size: 13px; vertical-align: middle; }
+.lf-grade-bad-row td { color: var(--theia-errorForeground); }
+.lf-grade-invariants { margin: 6px 0; font-size: 12px; }
+.lf-grade-inv { margin-right: 10px; white-space: nowrap; }
+.lf-run-stage-needs { font-size: 12px; margin-right: 6px; }
+.lf-run-stage-inputs { font-size: 12px; }
+.lf-run-stage-result { font-size: 12px; margin-top: 4px; }
+.lf-run-stage-result .lf-good .codicon { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-run-stage-result .lf-bad { color: var(--theia-errorForeground); }
+.lf-run-kind { margin-right: 8px; font-size: 12px; cursor: default; }
+a.lf-run-kind { cursor: pointer; }
+.lf-run-chain { margin: 6px 0; font-size: 12px; }
+.lf-run-registry-error { margin: 4px 0 6px; font-size: 12px; }
+
+/* 流程计划视图（只读） */
+.lf-plan { padding: 8px 14px; }
+.lf-plan-note { margin: 2px 0 6px; }
+.lf-plan-summary { margin: 4px 0 6px; font-weight: 600; }
+.lf-plan-bad { color: var(--theia-editorWarning-foreground); }
+.lf-plan-good { color: var(--theia-testing-iconPassed, #388a34); }
+.lf-plan-table { width: 100%; border-collapse: collapse; }
+.lf-plan-table td { padding: 4px 6px; vertical-align: top; border-top: 1px solid var(--theia-panel-border); }
+.lf-plan-n { width: 28px; color: var(--theia-descriptionForeground); text-align: right; }
+.lf-plan-uses { font-size: 0.9em; }
+.lf-plan-problem { color: var(--theia-editorWarning-foreground); margin-top: 2px; }
+.lf-plan-default { font-size: 0.9em; margin-top: 2px; }
+.lf-plan-missing .codicon { color: var(--theia-editorWarning-foreground); }
+.lf-plan-ok .codicon { color: var(--theia-testing-iconPassed, #388a34); }
+
+/* ---- 执行后端设置页 ---- */
+.lf-exec-backend .lf-muted { color: var(--theia-descriptionForeground); }
+.lf-exec-backend .lf-exec-intro { margin: 0 0 12px; max-width: 760px; }
+.lf-exec-list { display: flex; flex-direction: column; gap: 8px; max-width: 760px; }
+.lf-exec-card { display: flex; gap: 10px; padding: 10px 12px; border: 1px solid var(--theia-panel-border); border-radius: 4px; cursor: pointer; }
+.lf-exec-card:hover { background: var(--theia-list-hoverBackground); }
+.lf-exec-card.lf-exec-active { border-color: var(--theia-focusBorder); }
+.lf-exec-card input[type=radio] { margin-top: 3px; }
+.lf-exec-card-body { flex: 1; min-width: 0; }
+.lf-exec-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.lf-exec-name { font-weight: 600; }
+.lf-exec-backend .lf-tag { font-size: 0.85em; padding: 0 6px; border: 1px solid var(--theia-panel-border); border-radius: 3px; }
+.lf-exec-backend .lf-tag-accent { border-color: var(--theia-focusBorder); color: var(--theia-focusBorder); }
+.lf-exec-card.lf-exec-unselectable:not(.lf-exec-active) { cursor: not-allowed; opacity: 0.8; }
+.lf-exec-card.lf-exec-unselectable:not(.lf-exec-active):hover { background: transparent; }
+.lf-exec-unselectable-note { margin-top: 6px; }
+.lf-exec-unselectable-note .codicon { color: var(--theia-editorWarning-foreground, #cca700); }
+.lf-exec-unselectable-note .lf-muted { word-break: break-word; }
+.lf-exec-credential { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; }
+.lf-exec-credential-bad .codicon { color: var(--theia-editorWarning-foreground, #cca700); }
+.lf-exec-credential-hint { flex-basis: 100%; }
+.lf-exec-limits { border-collapse: collapse; }
+.lf-exec-limits td { padding: 1px 16px 1px 0; }
+.lf-exec-problem { max-width: 760px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--theia-inputValidation-errorBorder, #be1100); background: var(--theia-inputValidation-errorBackground, rgba(190, 17, 0, 0.1)); border-radius: 4px; }
+.lf-exec-problem .codicon { color: var(--theia-errorForeground); }
+.lf-exec-reason { margin-top: 4px; white-space: pre-wrap; word-break: break-word; }
+.lf-exec-note { max-width: 760px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--theia-panel-border); border-radius: 4px; }
+.lf-exec-disk { margin-top: 8px; }
+.lf-exec-disk-title { margin-bottom: 4px; }
+.lf-exec-disk-row { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 2px 0; }
+.lf-exec-disk-label { min-width: 140px; }
+.lf-exec-meter { width: 180px; height: 8px; border: 1px solid var(--theia-panel-border); border-radius: 4px; overflow: hidden; }
+.lf-exec-meter-fill { height: 100%; background: var(--theia-progressBar-background, var(--theia-focusBorder)); }
+.lf-exec-disk-row[data-level=warn] .lf-exec-meter-fill { background: var(--theia-editorWarning-foreground, #cca700); }
+.lf-exec-disk-row[data-level=over] .lf-exec-meter-fill { background: var(--theia-errorForeground, #be1100); }
+.lf-exec-disk-row[data-level=warn] .codicon { color: var(--theia-editorWarning-foreground, #cca700); }
+.lf-exec-disk-row[data-level=over] .codicon, .lf-exec-disk-over { color: var(--theia-errorForeground, #be1100); }
+.lf-exec-disk-problem .codicon { color: var(--theia-editorWarning-foreground, #cca700); }
+.lf-exec-disk-note { margin-top: 4px; }
+.lf-exec-remote-only { max-width: 760px; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--theia-panel-border); border-radius: 4px; }
+.lf-exec-remote-only .codicon { color: var(--theia-editorWarning-foreground, #cca700); }
+.lf-exec-remote-only-list { margin: 6px 0; padding-left: 20px; }
+.lf-exec-backend .lf-dse-empty { padding: 16px 0; }
+
+/* 需求表：键词表选择、行内校验、映射、过滤 */
+.lf-req-err { color: var(--theia-errorForeground); font-size: 11px; margin-top: 2px; }
+.lf-req-invalid .lf-req-value input, .lf-req-invalid .lf-req-value select { outline: 1px solid var(--theia-inputValidation-errorBorder, var(--theia-errorForeground)); }
+.lf-req-map { font-size: 11px; margin-top: 2px; }
+.lf-req-unmapped { font-style: italic; }
+.lf-req-problems { margin: 6px 0; padding: 6px 8px; border: 1px solid var(--theia-inputValidation-errorBorder, var(--theia-errorForeground)); border-radius: 3px; }
+.lf-req-problems ul { margin: 4px 0 0 16px; padding: 0; font-size: 12px; }
+.lf-req-filter { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.lf-req-chip.lf-active { background: var(--theia-button-background); color: var(--theia-button-foreground); }
+.lf-req-picker { margin: 4px 0 6px; border: 1px solid var(--theia-editorWidget-border, var(--theia-panel-border)); border-radius: 3px; padding: 4px; background: var(--theia-editorWidget-background); }
+.lf-req-picker input { width: 100%; box-sizing: border-box; }
+.lf-req-picker ul { list-style: none; margin: 4px 0 0; padding: 0; max-height: 220px; overflow-y: auto; }
+.lf-req-picker li { padding: 3px 6px; cursor: pointer; font-size: 12px; }
+.lf-req-picker li:hover { background: var(--theia-list-hoverBackground); }
+.lf-req-picker li.lf-disabled, .lf-icon-action.lf-disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* 工艺选择（需求表）：Agent 的提议行，确认后才写 chips.json */
+.lf-process-row { padding: 6px 0; border-top: 1px solid var(--theia-panel-border); }
+.lf-process-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.lf-process-flag { padding: 0 6px; border-radius: 3px; border: 1px solid var(--theia-panel-border); }
+.lf-process-detail { margin: 4px 0 0 22px; }
+.lf-architect .lf-onnx-error { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; user-select: text; }
+.lf-architect .lf-onnx-error-row { overflow-wrap: anywhere; }
+
+/* 模型设计（网络结点图标：三个节点由线相连） */
+.codicon.lf-model-design {
+    -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'><circle cx='12' cy='12' r='2.6'/><circle cx='4.5' cy='6' r='2'/><circle cx='19.5' cy='6' r='2'/><circle cx='4.5' cy='18' r='2'/><circle cx='19.5' cy='18' r='2'/><path d='M6.2 7.1l3.6 3.4M17.8 7.1l-3.6 3.4M6.2 16.9l3.6-3.4M17.8 16.9l-3.6-3.4'/></svg>") center / contain no-repeat;
+    mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'><circle cx='12' cy='12' r='2.6'/><circle cx='4.5' cy='6' r='2'/><circle cx='19.5' cy='6' r='2'/><circle cx='4.5' cy='18' r='2'/><circle cx='19.5' cy='18' r='2'/><path d='M6.2 7.1l3.6 3.4M17.8 7.1l-3.6 3.4M6.2 16.9l3.6-3.4M17.8 16.9l-3.6-3.4'/></svg>") center / contain no-repeat;
+}
+.lf-waveform-viewer .lf-waveform-missing { padding: 24px; color: var(--theia-descriptionForeground); font-size: 13px; }
+
+/* LightningAgent 视图顶部的只读 PDK 行 */
+.lf-agent-chips-bar { flex: 0 0 auto; padding: 4px 12px; border-bottom: 1px solid var(--theia-panel-border); font-size: var(--theia-ui-font-size0); }
+.lf-agent-chips-line { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.lf-agent-chips-change { cursor: pointer; color: var(--theia-textLink-foreground); }
+.lf-agent-chips-change:hover { text-decoration: underline; }
+.lf-agent-chips-notice { margin: 2px 0 0; }

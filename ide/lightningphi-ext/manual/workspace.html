@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace and settings · LightningPhi™ User Manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18.5 10 L10 18.5 L1.5 10 Z"/></svg>LightningPhi™ <span class="sub">User Manual</span></a>
+    <span class="spacer"></span>
+    <a class="home-link" href="index.html">Contents</a>
+    <a class="lang-link" href="zh-cn/workspace.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+        <li><a href="#layout">Workspace layout</a></li>
+        <li><a href="#chips">chips.json</a></li>
+        <li><a href="#runs">Run directories</a></li>
+        <li><a href="#settings">Settings</a></li>
+        <li><a href="#explorer">Explorer</a></li>
+        <li><a href="#scm">Source control</a></li>
+    </ul>
+</nav>
+
+<main>
+<h1>Workspace and settings</h1>
+<p class="lead">Reference for the workspace folders, chip configuration and settings of LightningPhi™.</p>
+
+<h2 id="layout">Workspace layout</h2>
+<!--lf-or:workspace-layout--><p>The workspace is the folder that the interface opens, and it holds the design files and all run output. It has to be the <code>core</code> folder of the repository, or a copy of it, because the stages run from its root. To keep the repository clean, copy <code>core</code> to another folder and start the interface with that folder as <code>LF_WORKSPACE</code>.</p>
+<table>
+    <tr><th>Path (from the workspace root)</th><th>Contents</th></tr>
+    <tr><td><code>examples/</code>, <code>pic/</code>, <code>scripts/</code>, <code>test/</code>, <code>docs/</code></td><td>Examples, stage drivers, tests and notes that come with <code>core</code>. Change them only if you change the stages.</td></tr>
+    <tr><td><code>chips.json</code></td><td>The chips and their Process Design Kits (PDKs), written by you or by the <span class="ui">Chips and PDK</span> dialog.</td></tr>
+    <tr><td><code>requirements/</code></td><td>One <code>&lt;session&gt;.req.json</code> and one readable <code>&lt;session&gt;.md</code> per LightningAgent™ session.</td></tr>
+    <tr><td><code>pic/devices/&lt;device&gt;/</code></td><td><code>task.json</code> with the template and parameters of a LightningPDS™ (Photonic Design Synthesis, PDS) device, and <code>result/</code> with its layout.</td></tr>
+    <tr><td><code>out/runs/&lt;run&gt;/</code></td><td>One directory per run, written by the stages.</td></tr>
+    <tr><td><code>out/layout/gdsfactory/</code></td><td>Layouts generated from the component library of the Layout view.</td></tr>
+    <tr><td><code>out/xschem/</code></td><td>Rendered Xschem schematics and exported netlists.</td></tr>
+    <tr><td><code>.ide/</code></td><td>Workspace settings and design file index of the Integrated Development Environment (IDE).</td></tr>
+</table>
+<p><code>.ide/file-index.json</code> updates as files change, and the refresh button of a view rebuilds it.</p><!--/lf-or:workspace-layout-->
+<h2 id="chips">chips.json</h2>
+<p>A design may have several chips, possibly in different processes. <code>chips.json</code> at the workspace root lists them so that each view knows which Process Design Kit (PDK) applies to a file. The example shows an analog chip and a photonic chip:</p>
+<pre><code>{
+  "schema": 1,
+  "chips": [
+    {"name": "afe", "kind": "analog", "pdk": "ihp-sg13g2",         "paths": ["analog/afe/**"]},
+    {"name": "pic", "kind": "pic",    "pdk": "gdsfactory-generic", "paths": ["pic/**"]}
+  ]
+}</code></pre>
+<table>
+    <tr><th>Field</th><th>Required</th><th>Meaning</th></tr>
+    <tr><td><code>schema</code></td><td>yes</td><td>Always <code>1</code>.</td></tr>
+    <tr><td><code>name</code></td><td>yes</td><td>Unique chip name.</td></tr>
+    <tr><td><code>kind</code></td><td>yes</td><td><code>digital</code>, <code>analog</code> or <code>pic</code>.</td></tr>
+    <tr><td><code>pdk</code></td><td>yes</td><td>A PDK name from the table below.</td></tr>
+    <tr><td><code>paths</code></td><td>yes</td><td>Relative path patterns of the chip's files. <code>**</code> spans folders; <code>*</code> and <code>?</code> match within one name.</td></tr>
+    <tr><td><code>note</code></td><td>no</td><td>Free text.</td></tr>
+</table>
+<p>A file belongs to the first chip that matches, so list more specific chips first.</p>
+<!--lf-or:workspace-pdk-names--><h3>PDK names</h3>
+<table>
+    <tr><th><code>pdk</code></th><th>Process</th><th>Provides</th></tr>
+    <tr><td><code>ihp-sg13g2</code></td><td>IHP SG13G2, 130 nm SiGe BiCMOS</td><td>Layer colors, Simulation Program with Integrated Circuit Emphasis (SPICE) models, Design Rule Check (DRC), Layout Versus Schematic (LVS)</td></tr>
+    <tr><td><code>sky130A</code></td><td>SkyWater SKY130, 130 nm CMOS</td><td>Layer colors, SPICE models, DRC, LVS</td></tr>
+    <tr><td><code>gf180mcuD</code></td><td>GlobalFoundries GF180MCU, 180 nm CMOS</td><td>Layer colors, SPICE models, DRC, LVS</td></tr>
+    <tr><td><code>gdsfactory-generic</code></td><td>gdsfactory generic PDK (photonics)</td><td>Layer colors supplied with generated layouts</td></tr>
+</table>
+<p>CE does not ship the data of <code>ihp-sg13g2</code>, <code>sky130A</code> and <code>gf180mcuD</code>. Fetch them with <code>core/scripts/common/pdk_open.py</code> and start the interface with <code>PDK_ROOT</code> set to the directory that holds them, see <a href="index.html#pdk">Available PDKs</a>.</p><!--/lf-or:workspace-pdk-names-->
+
+<h2 id="runs">Run directories</h2>
+<!--lf-or:workspace-runs--><p>Each run has its own folder <code>out/runs/&lt;run&gt;/</code>. The ID of a run created in the interface is <code>&lt;UTC time YYYYmmdd-HHMMSS&gt;-&lt;name&gt;</code>, for example <code>20261226-101320-example-ring</code>; the name is made of lowercase letters, digits and hyphens. The <code>stage.json</code> in each stage folder records the status, the times, the parameters and the files of the stage; downstream stages read it, so a stage can be rerun alone.</p>
+<p>Do not edit run folders by hand.</p>
+<table>
+    <tr><th>File or folder</th><th>Contents</th></tr>
+    <tr><td><code>run.json</code></td><td>Run record.</td></tr>
+    <tr><td><code>events.jsonl</code></td><td>One JSON line per event.</td></tr>
+    <tr><td><code>&lt;stage&gt;/</code></td><td><code>stage.json</code>, <code>stage.log</code> and the files of the stage, for example <code>ring.gds</code> (<code>example_ring</code>), <code>drc.json</code> (<code>siepic_drc</code>), <code>netlist.spi</code> (<code>siepic_netlist</code>), <code>sparams.json</code> (<code>siepic_sim</code>) or <code>export/core.sv</code> (<code>sequencer</code>, the Register Transfer Level (RTL) design).</td></tr>
+    <tr><td><code>&lt;UTC time&gt;-spice-&lt;testbench&gt;/</code></td><td>A SPICE testbench run: the ngspice log, the converted waveform and the results of the measurements.</td></tr>
+</table>
+<p>You can delete <code>out/runs/&lt;run&gt;/</code> to free space.</p><!--/lf-or:workspace-runs-->
+
+<h2 id="settings">Settings</h2>
+<p>Press <kbd>Ctrl</kbd>+<kbd>,</kbd> or choose <span class="ui">Menu → File → Preferences</span>. Workspace settings are saved in <code>.ide/settings.json</code> (settings in <code>.vscode/</code> are also read).</p>
+
+<h2 id="explorer">Explorer</h2>
+<p>The Explorer (files icon) shows the workspace as a tree. Design files can be passed to their views:</p>
+<table>
+    <tr><th>File</th><th>Action</th><th>Result</th></tr>
+    <tr><td><code>.vcd</code>, <code>.fst</code>, <code>.ghw</code></td><td>Click</td><td>Opens the waveform in the <a href="simulation.html#waveforms">Simulation</a> view.</td></tr>
+    <tr><td><code>.gds</code>, <code>.gds.gz</code>, <code>.oas</code></td><td>Click</td><td>Opens in the <a href="layout.html#open">Layout</a> view.</td></tr>
+    <tr><td><code>.sv</code>, <code>.v</code>, <code>.f</code></td><td>Right-click → <span class="ui">Open Schematic</span></td><td>Draws the hierarchy in the <a href="schematic.html">Schematic</a> view; double-click opens the text.</td></tr>
+    <tr><td><code>.sch</code></td><td>Click</td><td>Opens in the Xschem viewer; use <span class="ui">Open With</span> for the text.</td></tr>
+</table>
+<p>Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> to search the workspace.</p>
+
+<h2 id="scm">Source control</h2>
+<p>The Source Control view (branch icon) keeps a Git history of the workspace. Choose <span class="ui">Initialize Repository</span> once, then:</p>
+<table>
+    <tr><th>Task</th><th>Action</th></tr>
+    <tr><td>Compare</td><td>Click a changed file under <span class="ui">Changes</span> to see the differences.</td></tr>
+    <tr><td>Stage</td><td>Click <span class="ui">+</span> next to the file.</td></tr>
+    <tr><td>Commit</td><td>Type a message and choose <span class="ui">Commit</span>.</td></tr>
+    <tr><td>History</td><td>Expand <span class="ui">Graph</span> below the change list.</td></tr>
+</table>
+<!--lf-or:workspace-gitignore--><p>Nothing is excluded by default, so the run output under <code>out/</code> is listed as changed files like any other file; add a line such as <code>out/</code> to a <code>.gitignore</code> in the workspace to keep it out of the history.<!--/lf-or:workspace-gitignore--> Commits are signed <code>LightningPhi User</code> unless you set your own name and email in the settings: click the gear icon in the navigation bar, open <span class="ui">LightningPhi › Git</span>, fill in <span class="ui">Name</span> and <span class="ui">Email</span> and click <span class="ui">Save</span>. The identity is stored in the local configuration of the repository of the current workspace; when the repository has not been initialized yet, it is written at initialization. <span class="ui">Restore default</span> returns to <code>LightningPhi User</code>.</p>
+
+<nav class="pager" aria-label="Pages">
+    <a href="layout.html"><small>Previous</small>Layout</a>
+    <a class="next" href="index.html"><small>Back to</small>Contents</a>
+</nav>
+</main>
+</div>
+<script>(function(){var a=document.querySelector(".lang-link");function s(){a.setAttribute("href",a.getAttribute("href").split("#")[0]+location.hash)}s();addEventListener("hashchange",s)})();</script>
+</body>
+</html>

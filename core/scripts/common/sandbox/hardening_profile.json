@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "name": "accel-hardening-v1",
+  "note": "加固 profile 的单一来源（设计 v2 §3.1）。语言无关，Python（hardening.py）与 TS 的 broker 都读它；hardening.py 的 verify_inspect 把 docker inspect 逐项比对，防漂移。",
+  "docker": {
+    "cap_drop": ["ALL"],
+    "security_opt": ["no-new-privileges"],
+    "read_only_rootfs": true,
+    "network": "none",
+    "ipc": "private",
+    "privileged": false,
+    "forbidden_mount_sources": ["/var/run/docker.sock", "/run/docker.sock", "/run/containerd", "/var/lib/docker", "/proc", "/sys", "/dev", "/", "/etc", "/root", "/home", "/data"],
+    "forbidden_unconfined": ["seccomp=unconfined", "apparmor=unconfined", "systempaths=unconfined"]
+  },
+  "limits": {
+    "memory": "2g",
+    "cpus": "2",
+    "pids": 256,
+    "nofile": 1024,
+    "wall_s": 600,
+    "cpu_s": 600,
+    "in_quota_mb": 64,
+    "out_quota_mb": 256,
+    "stdout_cap_kb": 1024
+  },
+  "tmpfs": [
+    {"path": "/tmp", "size": "256m", "opts": "rw,noexec,nosuid,nodev"},
+    {"path": "/home/sandbox", "size": "64m", "opts": "rw,noexec,nosuid,nodev,mode=0700"}
+  ],
+  "masked_paths": ["/foss/pdks", "/usr/local/lib/python3.12/dist-packages/klayout_pex/pdk", "/headless/.qucs", "/headless/QucsWorkspace", "/foss/tools/osic-multitool/example"],
+  "masked_size": "1m",
+  "driver": {"pids": 1024, "tmp_size": "1g", "home_size": "256m", "home_path": "/photonics/home"},
+  "sandbox_user": {"min_id": 10000},
+  "env_allowlist": ["HOME", "TMPDIR", "MPLCONFIGDIR", "ACCEL_RUN_ID", "ACCEL_WORK_IN", "ACCEL_WORK_OUT", "LC_ALL", "LANG", "TZ"],
+  "container_paths": {"inputs": "/work/in", "outputs": "/work/out"}
+}

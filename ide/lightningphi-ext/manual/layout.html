@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout · LightningPhi™ User Manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18.5 10 L10 18.5 L1.5 10 Z"/></svg>LightningPhi™ <span class="sub">User Manual</span></a>
+    <span class="spacer"></span>
+    <a class="home-link" href="index.html">Contents</a>
+    <a class="lang-link" href="zh-cn/layout.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#open">Opening layouts</a></li>
+        <li><a href="#viewer">Using the viewer</a></li>
+        <li><a href="#colours">Chips, PDKs and layer colors</a></li>
+        <li><a href="#drc">Running DRC</a></li>
+        <li><a href="#lvs">Running LVS</a>
+            <ul>
+                <li><a href="#mismatches">Mismatch list</a></li>
+            </ul>
+        </li>
+        <li><a href="#floorplan">Floorplan preview</a></li>
+        <li><a href="#library">Library</a></li>
+        <li><a href="#problems">Troubleshooting</a></li>
+    </ul>
+</nav>
+
+<main>
+<h1>Layout</h1>
+<p class="lead">View photonic layouts, run Design Rule Check (DRC) and Layout Versus Schematic (LVS), and generate photonic components from a library.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The sidebar of the Layout view (layers icon) has two sections:</p>
+<ul>
+    <li><span class="ui">GDS</span>: layout files in the workspace (Graphic Data System II (GDSII) <code>.gds</code> and <code>.gds.gz</code>, and <code>.oas</code>), with their chip, Process Design Kit (PDK) and check results.</li>
+    <li><span class="ui">Library</span>: photonic components of the gdsfactory generic PDK.</li>
+</ul>
+<p>Layouts open in the KLayout viewer in the main area, one tab per file. The viewer is read-only and serves viewing and checking.</p>
+
+<h2 id="open">Opening layouts</h2>
+<p>To open a layout:</p>
+<ul>
+    <li>Click a file in the <span class="ui">GDS</span> list; <span class="ui">Filter layouts</span> narrows the list.</li>
+    <li>Click a layout file in the Explorer.</li>
+    <li>Click <span class="ui">Open in Layout</span> in LightningPDS™ (Photonic Design Synthesis, PDS) to view a generated device layout.</li>
+</ul>
+<p>Each row shows the folder, and the chip and PDK of the file in <code>chips.json</code>. Hover for the full path. Open tabs reload when the file changes on disk.</p>
+<h3>Ready and next step</h3>
+<p>When a layout opens in the viewer, run the layout checks (DRC and LVS, see below) if the layout shows the check buttons.</p>
+
+<h2 id="viewer">Using the viewer</h2>
+<table>
+    <tr><th>To</th><th>Do this</th></tr>
+    <tr><td>Zoom</td><td>Scroll the mouse wheel.</td></tr>
+    <tr><td>Pan</td><td>Drag.</td></tr>
+    <tr><td>Measure a distance</td><td>Use the ruler tool.</td></tr>
+    <tr><td>Show or hide layers</td><td>Use the layer list.</td></tr>
+    <tr><td>Browse the cell hierarchy</td><td>Use the cell tree.</td></tr>
+    <tr><td>Browse DRC / LVS markers</td><td>Use the report (RDB) page when the layout is opened with a report.</td></tr>
+</table>
+<p>The viewer follows the light or dark theme. It takes a few seconds to start when you first open a layout.</p>
+
+<h2 id="colours">Chips, PDKs and layer colors</h2>
+<p>Layer colors are taken in this order:</p>
+<ol>
+    <li>a <code>.lyp</code> layer properties file of the same name next to the layout;</li>
+    <li>the layer properties of the PDK of the chip the file belongs to (see <a href="workspace.html#chips"><code>chips.json</code></a>). Layers are then shown by name, for example <code>Metal1.drawing</code>.</li>
+</ol>
+<p>Hover over the palette icon to see the source.</p>
+<p><strong>Microring example.</strong> Clicking the <span class="ui">Optical · microring resonator</span> example on Home writes <code>ring.lyp</code> next to <code>ring.gds</code>, so the layout opens with the EBeam layer names and colors. The floorplan frame (<code>FloorPlan</code>) is drawn as a thin outline and the recognition layers <code>DevRec</code>, <code>PinRec</code> and <code>PinRecM</code>, which carry long parameter texts, start hidden. The ring itself is small: the layout is the whole 605 &times; 410 &micro;m floorplan with four grating couplers 127 &micro;m apart, and the view fits all of it. Scroll to zoom in. Tick a hidden layer in the layer list to show it. A layout without a <code>.lyp</code> file, such as one from an earlier run, is shown with automatic colors and hatched fills.</p>
+
+<h2 id="drc">Running DRC</h2>
+<!--lf-or:layout-scope--><p><strong>Scope.</strong> DRC and LVS apply to the layouts that <code>chips.json</code> assigns to <code>sky130A</code>, <code>gf180mcuD</code> or <code>ihp-sg13g2</code>, with the PDK fetched and <code>PDK_ROOT</code> set (see <a href="index.html#pdk">Available PDKs</a>); the layout must have exactly one top cell. A row shows the check buttons when its chip has such a PDK. The gdsfactory generic PDK has no rule deck, so layouts generated with it show no check buttons. The ring of the photonic examples has its own rule check, the <code>siepic_drc</code> stage, whose result the run page shows.</p>
+<p><strong>KLayout version.</strong> DRC and LVS run the KLayout installed on this machine. The DRC rules of <code>ihp-sg13g2</code> need KLayout 0.30.5 or newer, the version the PDK itself requires; the 0.28 package of Ubuntu 24.04 stops with <code>undefined local variable or method absolute</code>. The interface checks the version first, says which version is installed and which is needed, and keeps no result of a failed run. Install a current KLayout from <a href="https://www.klayout.de/build.html">klayout.de</a> and put it at the front of the <code>PATH</code> of the interface. The LVS of the same PDK accepts the 0.28 package.</p><!--/lf-or:layout-scope-->
+<ol>
+    <li>Hover over the layout in the <span class="ui">GDS</span> list.</li>
+    <li>Click <span class="ui">Run DRC (&lt;pdk&gt;)</span> (checklist icon) at the end of the row.</li>
+    <li>Wait for the result. A notification reports a clean layout, or the number of violations and rules.</li>
+    <li>The layout opens with the report. Select a rule on the report page to list its violations and show the markers.</li>
+</ol>
+<p>The row then shows <code>✓ DRC</code> or the number of violations; hover for the count per rule. Clicking the layout again loads the latest report. <!--lf-or:layout-drc-where-->DRC uses the KLayout rule deck of the PDK and runs on this machine. When a check fails, a notification gives the reason, the row shows no result and any earlier report of that layout is removed. The report and log are saved next to the layout as <code>&lt;name&gt;.drc.lyrdb</code> and <code>&lt;name&gt;.drc.log</code>.<!--/lf-or:layout-drc-where--></p>
+
+<h2 id="lvs">Running LVS</h2>
+<ol>
+    <li>Click <span class="ui">Run LVS against a schematic (&lt;pdk&gt;)</span> (compare icon) at the end of the layout row.</li>
+    <li>In the <span class="ui">Run LVS</span> dialog, choose the <span class="ui">Schematic</span>: a Simulation Program with Integrated Circuit Emphasis (SPICE) or CDL netlist (<code>.spice</code>, <code>.sp</code>, <code>.cir</code>, <code>.cdl</code>). The default is the last one used, or the file of the same name in the same folder.</li>
+    <li>Choose the <span class="ui">Top cell</span>. The netlist must have a subcircuit of the same name.</li>
+    <li>Click <span class="ui">Run LVS</span>.</li>
+</ol>
+<p>A notification reports a match or the number of mismatches, the layout opens with the LVS markers, and the row shows <code>✓ LVS</code> or the mismatch count. The extracted netlist, log, summary and marker file are saved in <code>&lt;name&gt;.lvs/</code> next to the layout.</p>
+
+<h3 id="mismatches">Mismatch list</h3>
+<p>Click the LVS count in the row to expand the list. Each item names a net, device, pin or subcircuit and the reason:</p>
+<table>
+    <tr><th>Reason</th><th>Meaning</th></tr>
+    <tr><td><em>only in the schematic</em></td><td>In the netlist, not found in the layout.</td></tr>
+    <tr><td><em>only in the layout</em></td><td>Extracted from the layout, absent from the netlist.</td></tr>
+    <tr><td><em>connected differently</em></td><td>Present on both sides with different connections.</td></tr>
+    <tr><td>Parameter difference</td><td>The devices match and a parameter (such as W or L) differs; the values are listed.</td></tr>
+    <tr><td><em>matched with a warning</em></td><td>Matched, with a warning from the tool.</td></tr>
+</table>
+<p>Click an item to open the layout in the viewer at its marker.</p>
+
+<h2 id="floorplan">Floorplan preview</h2>
+<p>The <span class="ui">Floorplan</span> section previews the die of the digital part. Select a run that has the RTL and press <span class="ui">Run floorplan</span>: the parameter form of <code>pnr</code> opens and only the floorplan step runs. The section shows die and core size, rows, IO pins, the reported utilization and a sketch. <span class="ui">Continue to place → GDS</span> runs the whole stage from there. After the floorplan changes (for example utilization 40 to 30, the die grows) an earlier place and route result is marked out of date. The preview needs a local container runtime; the P&amp;R service cannot run it.</p>
+
+<h2 id="library">Library</h2>
+<p>The <span class="ui">Library</span> section generates component layouts with the <span class="ui">gdsfactory generic PDK (photonics)</span>.</p>
+<ol>
+    <li>Search for a component (<em>Search components (ring, mzi, grating…)</em>), such as a ring, and click it.</li>
+    <li>Edit the parameters. Parameters whose default is a plain value can be changed; <span class="ui">Reset</span> restores the defaults.</li>
+    <li>Click <span class="ui">Generate</span>.</li>
+</ol>
+<p>The layout and its <code>.lyp</code> file are written to <code>out/layout/gdsfactory/</code> and opened in the viewer.</p>
+
+<h2 id="problems">Troubleshooting</h2>
+<dl>
+    <!--lf-or:layout-viewer-fail--><dt>"KLayout viewer failed to start".</dt>
+    <dd>The viewer runs from a Python environment under <code>ide/vendor</code>. Run <code>npm run plugins</code> in the interface directory again and restart the interface.</dd><!--/lf-or:layout-viewer-fail-->
+    <dt>A layout has no DRC or LVS button.</dt>
+    <dd>Check that the <code>paths</code> of a chip in <code>chips.json</code> cover the file and that the PDK of that chip has rule decks.</dd>
+    <!--lf-or:layout-check-fail--><dt>DRC or LVS fails immediately.</dt>
+    <dd>Read the reason in the notification. <code>KLayout … is too old</code> or <code>undefined local variable or method absolute</code> (<code>ihp-sg13g2</code> DRC): install KLayout 0.30.5 or newer. <code>No KLayout DRC deck for PDK …</code>: the PDK is not installed under <code>PDK_ROOT</code>. <code>The layout has multiple top cells</code>: cut one cell out of the library file. LVS saying <code>Could not read klayout version … versions.txt</code>: create <code>&lt;PDK_ROOT&gt;/versions.txt</code> with one line such as <code>klayout 0.28</code>.</dd><!--/lf-or:layout-check-fail-->
+    <dt>LVS fails, or reports the whole top circuit as missing.</dt>
+    <dd>Make sure the netlist has a subcircuit named after the top cell and that the correct top cell is selected.</dd>
+    <dt>Layers are shown as numbers.</dt>
+    <dd>No <code>.lyp</code> file was found and the layout belongs to no chip with a PDK.</dd>
+</dl>
+
+<nav class="pager" aria-label="Pages">
+    <a href="simulation.html"><small>Previous</small>Simulation</a>
+    <a class="next" href="workspace.html"><small>Next</small>Workspace and settings</a>
+</nav>
+</main>
+</div>
+<script>(function(){var a=document.querySelector(".lang-link");function s(){a.setAttribute("href",a.getAttribute("href").split("#")[0]+location.hash)}s();addEventListener("hashchange",s)})();</script>
+</body>
+</html>

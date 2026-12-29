@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schematic · LightningPhi™ User Manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18.5 10 L10 18.5 L1.5 10 Z"/></svg>LightningPhi™ <span class="sub">User Manual</span></a>
+    <span class="spacer"></span>
+    <a class="home-link" href="index.html">Contents</a>
+    <a class="lang-link" href="zh-cn/schematic.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <!--lf-or:schematic-design-toc--><!--/lf-or:schematic-design-toc-->        <li><a href="#rtl">RTL block diagrams</a>
+            <ul>
+                <li><a href="#filelists">File lists (.f)</a></li>
+                <li><a href="#reading">Reading the diagram</a></li>
+                <li><a href="#navigate">Expanding and drilling down</a></li>
+                <li><a href="#blackbox">Black boxes</a></li>
+            </ul>
+        </li>
+        <li><a href="#spice">SPICE netlists</a></li>
+        <li><a href="#xschem">Xschem schematics</a></li>
+        <li><a href="#toolbar">Toolbar reference</a></li>
+        <li><a href="#problems">Common problems</a></li>
+    </ul>
+</nav>
+
+<main>
+<h1>Schematic</h1>
+<p class="lead">View the hierarchy of digital register-transfer level (RTL) designs and of Simulation Program with Integrated Circuit Emphasis (SPICE) netlists as block diagrams, and view Xschem schematics.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The Schematic view is read-only. RTL hierarchy diagrams are elaborated by the platform, and Xschem schematics are rendered by the platform.</p>
+<p>The Schematic view (circuit-board icon) lists the design files of the workspace in four groups:</p>
+<table>
+    <tr><th>Group</th><th>Files</th><th>Opens as</th></tr>
+    <tr><td><span class="ui">File lists</span></td><td><code>.f</code></td><td>RTL hierarchy of all listed sources together</td></tr>
+    <tr><td><span class="ui">Sources</span></td><td><code>.sv</code>, <code>.v</code></td><td>RTL hierarchy of one source file</td></tr>
+    <tr><td><span class="ui">Xschem Schematics</span></td><td><code>.sch</code></td><td>The schematic as drawn in Xschem</td></tr>
+    <tr><td><span class="ui">SPICE Netlists</span></td><td><code>.spice</code>, <code>.sp</code>, <code>.cir</code>, <code>.cdl</code></td><td>Subcircuit hierarchy</td></tr>
+</table>
+<p>Type in <span class="ui">Filter files</span> to narrow the list. Click a file to open it in its own tab. Viewer output of the IDE (under <code>out/xschem/</code>) is not listed.</p>
+<p>From the Explorer, right-click a <code>.sv</code>, <code>.v</code> or <code>.f</code> file and choose <span class="ui">Open Schematic</span>. Double-clicking such a file still opens it in the text editor. <code>.sch</code> files open in the schematic viewer by default.</p>
+<p>The RTL a run exported can also be opened with <span class="ui">RTL schematic</span> in the Run tab of the Simulation view.</p>
+<p>All diagrams use the IDE's colours and follow the light / dark theme.</p>
+
+<!--lf-or:schematic-design--><!--/lf-or:schematic-design--><h2 id="rtl">RTL block diagrams</h2>
+<p>For RTL, the IDE elaborates the sources with the SystemVerilog front end slang and draws the module hierarchy: every instance is a block, and the wires between instances are drawn as connections. Status messages show the progress: <em>Elaborating with slang…</em>, <em>Laying out…</em>.</p>
+
+<h3>Opening a single source file</h3>
+<p>When you open one <code>.sv</code> / <code>.v</code> file and it uses modules defined elsewhere, the IDE looks for those modules in the other source files of the workspace and adds them automatically (the nearest file wins when a module is defined more than once). A notice above the diagram lists the files it pulled in. Modules that exist nowhere in the workspace are reported by name.</p>
+
+<h3 id="filelists">File lists (.f)</h3>
+<p>Use a file list to control exactly which sources are read, for example a hand-written top, generated modules and third-party intellectual property (IP) stubs together. A <code>.f</code> file has one source per line, relative to the <code>.f</code> file, and supports:</p>
+<table>
+    <tr><th>Entry</th><th>Meaning</th></tr>
+    <tr><td><code>+incdir+&lt;dir&gt;</code>, <code>-I &lt;dir&gt;</code></td><td>Include directory</td></tr>
+    <tr><td><code>+define+NAME=VALUE</code>, <code>-D NAME=VALUE</code></td><td>Macro definition</td></tr>
+    <tr><td><code>-v &lt;file&gt;</code></td><td>Library file</td></tr>
+    <tr><td><code>-f &lt;file&gt;</code>, <code>-F &lt;file&gt;</code></td><td>Nested file list</td></tr>
+    <tr><td><code>$VAR</code></td><td>Environment variables are expanded</td></tr>
+</table>
+<p>When the sources contain more than one top-level module, choose which to show with the <span class="ui">Top module</span> selector in the toolbar.</p>
+
+<h3 id="reading">Reading the diagram</h3>
+<ul>
+    <li><strong>Blocks</strong> are module instances. Built-in glue logic (gates, multiplexers, registers) is not drawn.</li>
+    <li><strong>The module itself</strong> is drawn as the outer frame; its sub-module instances are the blocks inside it (not expanded), and its I/O pins sit outside, wired to the frame's ports. A leaf module (no sub-modules, only its own logic) is a single block with its I/O around it; the information bar gives the number of logic cells inside.</li>
+    <li><strong>Solid lines</strong> are direct connections. <strong>Dashed lines</strong> run <em>through glue logic</em>; through registers only the data path is followed, not clock, reset or enable.</li>
+    <li><strong>Thick lines</strong> are buses; where only part of a port is connected, the number of bits is shown.</li>
+    <li><strong>Arrays.</strong> Four or more identical instances of the same module (same name apart from the index) are folded into one array block.</li>
+    <li>Clock and reset connections and pins are hidden by default (<span class="ui">Hide clock / reset</span>).</li>
+</ul>
+<p>Click a block to select it. The information bar shows the module, the number of ports, a link to its line in the source, and <span class="ui">Open</span>.</p>
+
+<h3 id="navigate">Expanding and drilling down</h3>
+<table>
+    <tr><th>Action</th><th>Result</th></tr>
+    <tr><td>Click ▸ before a block's title</td><td>Expand the block in place, showing its children inside it; ▾ collapses it again.</td></tr>
+    <tr><td>Double-click a block</td><td>Open the block on its own (drill down). Use the breadcrumbs at the top to go back up.</td></tr>
+    <tr><td>Double-click an array</td><td>Expand it into a grid; double-click a member to open it.</td></tr>
+    <tr><td>Toolbar: expand one level</td><td>Expand every block on screen one level.</td></tr>
+    <tr><td>Toolbar: collapse everything</td><td>Collapse all blocks.</td></tr>
+</table>
+<p>A diagram shows at most 400 blocks. If expanding would exceed that, the block is not expanded; open it on its own instead. Leaf modules (only glue logic inside) show a message instead of opening.</p>
+
+<h3 id="blackbox">Black boxes</h3>
+<p>A module whose source only declares ports, such as a third-party IP stub or a hard macro, is a <em>black box</em> and is drawn with a dashed outline. There is nothing inside to show. To see inside, put its RTL in the <code>.f</code> file list in place of the stub.</p>
+<p>Every module that is instantiated needs at least a stub with its ports; modules without any source cannot be elaborated.</p>
+
+<h2 id="spice">SPICE netlists</h2>
+<p>A SPICE netlist opens as a hierarchy diagram of its subcircuits, laid out like the RTL diagrams.</p>
+<ul>
+    <li>Each <code>.subckt</code> is a module; each <code>X</code> instance of a subcircuit defined in the netlist is a block.</li>
+    <li>Inside a leaf subcircuit (one without subcircuit instances), its devices are drawn as a schematic: MOS (N / P), BJT (NPN / PNP), resistor, capacitor, inductor, diode and voltage / current source symbols, with the device name and its model or value next to each. <code>X</code> instances of Process Design Kit (PDK) device subcircuits are mapped to the same symbols by model name and pin count. A netlist without any <code>.subckt</code> (a flat transistor-level testbench) is drawn the same way, as one frame with its devices inside.</li>
+    <li>Power is on top, ground at the bottom, signals run left to right. Power and ground are not wired: each pin gets a short stub with a supply or ground symbol and the net name.</li>
+    <li>Differential pairs (two same-type transistors sharing a source node, different gates and drains; the tail transistor is drawn with them) and current mirrors (a diode-connected reference plus a copy sharing gate and source) are recognised from the netlist and drawn symmetrically inside a dashed outline labelled <em>diff pair</em> or <em>mirror</em>. Anything not recognised is laid out automatically.</li>
+    <li>With more than 200 devices, only the port frame is shown, with a note saying why. If a device has no matching symbol, the whole subcircuit is shown as plain blocks and the note names the devices.</li>
+    <li>Limits: mirrors with three or more transistors and cascode stacks are not grouped; the substrate lead is wired when it differs from the source; pin directions are inferred, so a bias input may appear on the right.</li>
+    <li>CDL netlists (<code>.cdl</code>) are read as well: the pin directions from <code>*.PININFO</code> are used, and the <code>/</code> before the cell name in instance lines is accepted.</li>
+    <li>Files pulled in with <code>.include</code> are read; <code>.lib</code> sections are not.</li>
+    <li>If the file itself instantiates subcircuits at top level (a testbench), that level is the top.</li>
+    <li>SPICE has no pin directions, so they are guessed from the names: <code>in*</code>, <code>iin*</code>, <code>ref*</code> are inputs, <code>out*</code> outputs, the rest inout.</li>
+    <li><span class="ui">Hide supplies</span> hides power and ground connections (<code>vdd</code>, <code>vss</code>, <code>gnd</code>, <code>0</code> …) between blocks. It is disabled in the schematic view of a leaf subcircuit, where supplies are always drawn as stubs on the pins.</li>
+</ul>
+<p>Double-click a block to open its subcircuit. A leaf subcircuit opens as its device schematic. Click a symbol to see its model or value and jump to its line in the netlist. <span class="ui">Netlist reader notes</span> lists anything the reader skipped.</p>
+
+<h2 id="xschem">Xschem schematics</h2>
+<p>An Xschem <code>.sch</code> file is shown as the designer drew it, rendered by Xschem on the platform (<em>Rendering with xschem…</em>). The original layout is kept.</p>
+<ul>
+    <li>Scroll to zoom and drag to pan; <span class="ui">Fit</span> shows the whole sheet.</li>
+    <li>Click an instance to see its symbol and type.</li>
+    <li>Double-click a subcircuit instance to open its schematic; use the breadcrumbs to return.</li>
+    <li>Double-click any other instance to jump to its line in the exported SPICE netlist.</li>
+    <li><span class="ui">Netlist</span> opens the exported netlist.</li>
+    <li>The header shows the number of instances and subcircuits and the render time.</li>
+</ul>
+<!--lf-or:schematic-symbols--><p>Symbol libraries are found through the process design kit (PDK) assigned to the chip in <a href="workspace.html#chips"><code>chips.json</code></a>, through the symbol library of the Xschem installation (<code>share/xschem/xschem_library</code>, so that <code>devices/res.sym</code> and the other symbols that come with Xschem are found), and in the folder of the schematic, whose symbols and subschematics are read as well. An <code>xschemrc</code> next to the schematic, or the one of the PDK, is used when present.</p><!--/lf-or:schematic-symbols-->
+<p>The viewer is read-only. Edit schematics in the Xschem desktop program; use <span class="ui">Render again</span> to refresh after saving. To see the <code>.sch</code> text, use the toolbar button <span class="ui">Open the .sch file as text</span> or <span class="ui">Open With</span> in the Explorer.</p>
+<p>Rendered images and the exported netlist are stored under <code>out/xschem/&lt;name&gt;-&lt;hash&gt;/</code> in the workspace.</p>
+
+<h2 id="toolbar">Toolbar reference</h2>
+<table>
+    <tr><th>Button</th><th>Diagram</th><th>What it does</th></tr>
+    <tr><td><span class="ui">Top module</span></td><td>RTL, SPICE</td><td>Choose the top-level module to show (only when there is more than one).</td></tr>
+    <tr><td><span class="ui">Fit</span></td><td>All</td><td>Fit the diagram to the window.</td></tr>
+    <tr><td>Expand one level / Collapse everything</td><td>RTL, SPICE</td><td>Expand every visible block one level, or collapse all.</td></tr>
+    <tr><td><span class="ui">Hide clock / reset</span></td><td>RTL</td><td>Show or hide clock and reset connections.</td></tr>
+    <tr><td><span class="ui">Hide supplies</span></td><td>SPICE</td><td>Show or hide power and ground connections.</td></tr>
+    <tr><td><span class="ui">Elaborate again</span> / <span class="ui">Read again</span> / <span class="ui">Render again</span></td><td>RTL / SPICE / Xschem</td><td>Re-read the files after editing them.</td></tr>
+    <tr><td><span class="ui">slang log</span> / <span class="ui">Netlist reader notes</span> / <span class="ui">xschem log</span></td><td>RTL / SPICE / Xschem</td><td>Full tool messages.</td></tr>
+    <tr><td><span class="ui">Netlist</span></td><td>Xschem</td><td>Open the exported SPICE netlist.</td></tr>
+</table>
+<p>The status line gives the number of blocks and links and how long reading and layout took.</p>
+
+<h2 id="problems">Common problems</h2>
+<dl>
+    <dt>An error such as <code>file:line:col: error: unknown module</code>.</dt>
+    <dd>A module is used but not defined anywhere in the workspace. Add its source or a stub with its ports, or use a <code>.f</code> file list. The first error is shown above the diagram; <span class="ui">slang log</span> has all of them.</dd>
+    <dt>The diagram pulled in the wrong file for a module.</dt>
+    <dd>When a module is defined in several files, the nearest one is chosen. Use a <code>.f</code> file list to choose exactly.</dd>
+    <dt>"RTL block diagrams are not available right now. SPICE netlists can be viewed."</dt>
+    <!--lf-or:schematic-rtl-tool--><dd>The RTL parsing tool (yowasp-yosys with the slang front end) is not available in the Python environment of the interface; SPICE netlists can still be viewed. Run <code>bash ci/install-core-deps.sh .venv</code> again and restart the interface.</dd><!--/lf-or:schematic-rtl-tool-->
+    <dt>An Xschem schematic shows missing symbols.</dt>
+    <!--lf-or:schematic-missing-fix--><dd>The view lists the symbols Xschem could not find. Put their <code>.sym</code> files next to the schematic, assign the file to a chip whose PDK ships its Xschem symbols in <code>chips.json</code>, or add the folder that holds them to the symbol path with <code>append XSCHEM_LIBRARY_PATH :&lt;folder&gt;</code> in a file named <code>xschemrc</code> next to the schematic.</dd><!--/lf-or:schematic-missing-fix-->
+    <dt>A large flat design is slow.</dt>
+    <dd>A flat module with very many cells takes longer to read. Prefer hierarchical sources.</dd>
+</dl>
+
+<nav class="pager" aria-label="Pages">
+    <a href="pds.html"><small>Previous</small>LightningPDS™</a>
+    <a class="next" href="simulation.html"><small>Next</small>Simulation</a>
+</nav>
+</main>
+</div>
+<script>(function(){var a=document.querySelector(".lang-link");function s(){a.setAttribute("href",a.getAttribute("href").split("#")[0]+location.hash)}s();addEventListener("hashchange",s)})();</script>
+</body>
+</html>

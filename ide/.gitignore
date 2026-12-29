@@ -1,0 +1,22 @@
+node_modules
+.browser_modules
+lib
+*.log
+browser-app/*
+!browser-app/package.json
+!browser-app/esbuild.mjs
+plugins/*
+!plugins/.gitkeep
+vendor/
+# 测试输出（日志、截图、JSON），报告里引用的截图拷到 docs/img
+integrations/agent-epda/tests/out/
+# Agent_EPDA 源码（compose.dev.yaml 的缺省构建上下文；或用 AGENT_EPDA_SRC / LF_EPDA_SRC 指到别处）
+integrations/agent-epda/Agent_EPDA/
+
+# Playwright 输出（e2e/README.md）
+test-results/
+playwright-report/
+
+# Python 字节码
+__pycache__/
+*.pyc

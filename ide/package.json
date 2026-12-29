@@ -1,0 +1,29 @@
+{
+  "private": true,
+  "name": "lightningphi-ide",
+  "engines": {
+    "node": ">=22",
+    "npm": ">=10"
+  },
+  "workspaces": [
+    "lightningphi-ext",
+    "browser-app"
+  ],
+  "scripts": {
+    "plugins": "scripts/fetch-plugins.sh",
+    "build": "npm run build -w lightningphi-ext && npm run bundle:prod -w browser-app",
+    "build:dev": "npm run build -w lightningphi-ext && npm run bundle -w browser-app",
+    "start": "npm start -w browser-app",
+    "watch": "npm run watch -w lightningphi-ext & npm run watch -w browser-app",
+    "test": "npm test -w lightningphi-ext",
+    "sync:req-map": "node scripts/sync-req-map.mjs",
+    "sync:flow-io": "node scripts/sync-flow-io.mjs",
+    "sync:dse-kinds": "node scripts/sync-dse-kinds.mjs",
+    "test:e2e": "playwright test -c e2e/ce/playwright.config.ts",
+    "test:e2e:surface": "E2E_GEN_SURFACE=1 playwright test -c e2e/ce/playwright.config.ts surface.gen",
+    "sync:flow-sandbox": "node scripts/sync-flow-sandbox.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.64.1"
+  }
+}

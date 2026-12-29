@@ -1,0 +1,16 @@
+/* Simulation 运行页的表格（环节表、各层对照表、测量值表）；由 simulation/sim-run-widget.tsx 引入 */
+.lf-run-table { border-collapse: collapse; font-size: 12.5px; margin-bottom: 8px; }
+.lf-run-table th, .lf-run-table td { padding: 4px 12px; border-bottom: 1px solid var(--theia-panel-border); text-align: left; }
+.lf-run-table th { font-weight: 600; }
+.lf-run-table tbody tr { cursor: pointer; }
+.lf-run-table tbody tr:hover { background: var(--theia-list-hoverBackground); }
+
+.lf-timing { margin: 8px 0 12px; }
+.lf-timing-fmax { margin: 4px 0; }
+.lf-timing-met { color: var(--theia-testing-iconPassed, #3fb950); }
+.lf-timing-path { cursor: pointer; }
+.lf-timing-paths td, .lf-timing-stages td { font-variant-numeric: tabular-nums; }
+.lf-timing .lf-bad { color: var(--theia-errorForeground); }
+
+/* 换 PDK 后结论过期的标记（环节行 / Timing / Layout 共用；与 Floorplan 的 pnr 过期提示同色） */
+.lf-process-stale, .lf-layout-files .lf-process-stale { color: var(--theia-editorWarning-foreground); font-size: 0.92em; margin-top: 2px; }

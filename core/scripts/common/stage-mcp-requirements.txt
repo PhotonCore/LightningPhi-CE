@@ -1,0 +1,7 @@
+# 环节 MCP 服务（scripts/common/stage_mcp_server.py）的 Python 依赖：官方 MCP SDK（MIT）。
+# 其余只用标准库与仓库内模块。传递依赖（均为宽松许可证）：
+#   mcp-types / annotated-types / anyio / attrs / jsonschema / jsonschema-specifications / pydantic / pydantic-core / pyjwt / referencing / rpds-py /
+#   truststore / typing-inspection（MIT），h11（MIT），click / httpcore2 / httpx2 / idna / sse-starlette / starlette / uvicorn（BSD-3-Clause），
+#   opentelemetry-api / python-multipart（Apache-2.0），typing-extensions（PSF-2.0）。
+# 发布包的哈希锁文件由发布流程用 pip-compile --generate-hashes 重新生成。
+mcp==2.4.1

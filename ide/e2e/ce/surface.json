@@ -1,0 +1,394 @@
+{
+  "items": [
+    {
+      "id": "command:lightningphi-choose-chips-and-pdk",
+      "kind": "command",
+      "label": "LightningPhi™: Choose Chips and PDK…"
+    },
+    {
+      "id": "command:lightningphi-continue-in-new-workspace",
+      "kind": "command",
+      "label": "LightningPhi™: Continue in New Workspace…"
+    },
+    {
+      "id": "command:lightningphi-end-or-discard-session-workspace",
+      "kind": "command",
+      "label": "LightningPhi™: End or Discard Session Workspace…"
+    },
+    {
+      "id": "command:lightningphi-new-surfer-tab",
+      "kind": "command",
+      "label": "LightningPhi™: New Surfer Tab"
+    },
+    {
+      "id": "command:lightningphi-open-session-workspace",
+      "kind": "command",
+      "label": "LightningPhi™: Open Session Workspace…"
+    },
+    {
+      "id": "command:lightningphi-open-user-manual",
+      "kind": "command",
+      "label": "LightningPhi™: Open User Manual"
+    },
+    {
+      "id": "command:lightningphi-run-simulation",
+      "kind": "command",
+      "label": "LightningPhi™: Run Simulation…"
+    },
+    {
+      "id": "command:view-toggle-explorer",
+      "kind": "command",
+      "label": "View: Toggle Explorer"
+    },
+    {
+      "id": "command:view-toggle-home",
+      "kind": "command",
+      "label": "View: Toggle Home"
+    },
+    {
+      "id": "command:view-toggle-layout",
+      "kind": "command",
+      "label": "View: Toggle Layout"
+    },
+    {
+      "id": "command:view-toggle-lightningagent",
+      "kind": "command",
+      "label": "View: Toggle LightningAgent™"
+    },
+    {
+      "id": "command:view-toggle-lightningpds",
+      "kind": "command",
+      "label": "View: Toggle LightningPDS™"
+    },
+    {
+      "id": "command:view-toggle-schematic",
+      "kind": "command",
+      "label": "View: Toggle Schematic"
+    },
+    {
+      "id": "command:view-toggle-simulation",
+      "kind": "command",
+      "label": "View: Toggle Simulation"
+    },
+    {
+      "id": "command:view-toggle-source-control",
+      "kind": "command",
+      "label": "View: Toggle Source Control"
+    },
+    {
+      "id": "header:chat",
+      "kind": "header",
+      "label": "AI Chat"
+    },
+    {
+      "id": "header:language",
+      "kind": "header",
+      "label": "Display language: English"
+    },
+    {
+      "id": "header:manual",
+      "kind": "header",
+      "label": "User manual"
+    },
+    {
+      "id": "header:menu",
+      "kind": "header",
+      "label": "Menu"
+    },
+    {
+      "id": "header:theme",
+      "kind": "header",
+      "label": "Switch to light theme"
+    },
+    {
+      "id": "home:create",
+      "kind": "home",
+      "label": "Create new design"
+    },
+    {
+      "id": "home:example-analog",
+      "kind": "home",
+      "label": "Analog · amplifier"
+    },
+    {
+      "id": "home:example-digital",
+      "kind": "home",
+      "label": "Digital · stagger sequencer"
+    },
+    {
+      "id": "home:example-optical",
+      "kind": "home",
+      "label": "Optical · microring resonator"
+    },
+    {
+      "id": "home:flow-control-next",
+      "kind": "home",
+      "label": "Flow control: Next"
+    },
+    {
+      "id": "home:flow-control-play",
+      "kind": "home",
+      "label": "Flow control: Play / Pause"
+    },
+    {
+      "id": "home:flow-control-previous",
+      "kind": "home",
+      "label": "Flow control: Previous"
+    },
+    {
+      "id": "home:flow-control-replay",
+      "kind": "home",
+      "label": "Flow control: Replay"
+    },
+    {
+      "id": "home:flow-eic-implementation",
+      "kind": "home",
+      "label": "Flow step: EIC Implementation"
+    },
+    {
+      "id": "home:flow-eic-simulation",
+      "kind": "home",
+      "label": "Flow step: EIC Simulation"
+    },
+    {
+      "id": "home:flow-lightningagent",
+      "kind": "home",
+      "label": "Flow step: LightningAgent™"
+    },
+    {
+      "id": "home:flow-lightningpds",
+      "kind": "home",
+      "label": "Flow step: LightningPDS™"
+    },
+    {
+      "id": "home:flow-pic-downstream",
+      "kind": "home",
+      "label": "Flow step: PIC Downstream"
+    },
+    {
+      "id": "home:recent",
+      "kind": "home",
+      "label": "Recent workspaces"
+    },
+    {
+      "id": "menu:help/open-user-manual",
+      "kind": "menu",
+      "label": "Help > Open User Manual"
+    },
+    {
+      "id": "menu:view/explorer",
+      "kind": "menu",
+      "label": "View > Explorer"
+    },
+    {
+      "id": "menu:view/home",
+      "kind": "menu",
+      "label": "View > Home"
+    },
+    {
+      "id": "menu:view/layout",
+      "kind": "menu",
+      "label": "View > Layout"
+    },
+    {
+      "id": "menu:view/lightningagent",
+      "kind": "menu",
+      "label": "View > LightningAgent™"
+    },
+    {
+      "id": "menu:view/lightningpds",
+      "kind": "menu",
+      "label": "View > LightningPDS™"
+    },
+    {
+      "id": "menu:view/new-surfer-tab",
+      "kind": "menu",
+      "label": "View > New Surfer Tab"
+    },
+    {
+      "id": "menu:view/schematic",
+      "kind": "menu",
+      "label": "View > Schematic"
+    },
+    {
+      "id": "menu:view/simulation",
+      "kind": "menu",
+      "label": "View > Simulation"
+    },
+    {
+      "id": "menu:view/source-control",
+      "kind": "menu",
+      "label": "View > Source Control"
+    },
+    {
+      "id": "pref:lightningflow.agent.knowledge",
+      "kind": "pref",
+      "label": "lightningflow.agent.knowledge"
+    },
+    {
+      "id": "pref:lightningflow.ai.defaultModel",
+      "kind": "pref",
+      "label": "lightningflow.ai.defaultModel"
+    },
+    {
+      "id": "pref:lightningflow.ai.endpoints",
+      "kind": "pref",
+      "label": "lightningflow.ai.endpoints"
+    },
+    {
+      "id": "pref:lightningflow.git.identity",
+      "kind": "pref",
+      "label": "lightningflow.git.identity"
+    },
+    {
+      "id": "pref:lightningflow.layout.largeFileMb",
+      "kind": "pref",
+      "label": "lightningflow.layout.largeFileMb"
+    },
+    {
+      "id": "stage:amplifier",
+      "kind": "stage",
+      "label": "amplifier"
+    },
+    {
+      "id": "stage:example_ring",
+      "kind": "stage",
+      "label": "example_ring"
+    },
+    {
+      "id": "stage:pds_build",
+      "kind": "stage",
+      "label": "pds_build"
+    },
+    {
+      "id": "stage:pnr",
+      "kind": "stage",
+      "label": "pnr"
+    },
+    {
+      "id": "stage:sequencer",
+      "kind": "stage",
+      "label": "sequencer"
+    },
+    {
+      "id": "stage:siepic_drc",
+      "kind": "stage",
+      "label": "siepic_drc"
+    },
+    {
+      "id": "stage:siepic_netlist",
+      "kind": "stage",
+      "label": "siepic_netlist"
+    },
+    {
+      "id": "stage:siepic_sim",
+      "kind": "stage",
+      "label": "siepic_sim"
+    },
+    {
+      "id": "stage:siepic_verify",
+      "kind": "stage",
+      "label": "siepic_verify"
+    },
+    {
+      "id": "toolbar:agent/connected/refresh",
+      "kind": "toolbar",
+      "label": "Connected: Refresh"
+    },
+    {
+      "id": "toolbar:agent/sessions/create",
+      "kind": "toolbar",
+      "label": "Sessions: New"
+    },
+    {
+      "id": "toolbar:agent/sessions/refresh",
+      "kind": "toolbar",
+      "label": "Sessions: Refresh"
+    },
+    {
+      "id": "toolbar:layout/gds/refresh",
+      "kind": "toolbar",
+      "label": "GDS: Refresh"
+    },
+    {
+      "id": "toolbar:pds/pic-spec/create",
+      "kind": "toolbar",
+      "label": "PIC Spec: New"
+    },
+    {
+      "id": "toolbar:pds/pic-spec/refresh",
+      "kind": "toolbar",
+      "label": "PIC Spec: Refresh"
+    },
+    {
+      "id": "toolbar:simulation/runs/create",
+      "kind": "toolbar",
+      "label": "Runs: New"
+    },
+    {
+      "id": "toolbar:simulation/runs/refresh",
+      "kind": "toolbar",
+      "label": "Runs: Refresh"
+    },
+    {
+      "id": "toolbar:simulation/test-suites/refresh",
+      "kind": "toolbar",
+      "label": "Test Suites: Refresh"
+    },
+    {
+      "id": "toolbar:simulation/toolchain/refresh",
+      "kind": "toolbar",
+      "label": "Toolchain: Refresh"
+    },
+    {
+      "id": "toolbar:simulation/waveforms/newSurferTab",
+      "kind": "toolbar",
+      "label": "Waveforms: New Surfer Tab"
+    },
+    {
+      "id": "toolbar:simulation/waveforms/refresh",
+      "kind": "toolbar",
+      "label": "Waveforms: Refresh"
+    },
+    {
+      "id": "view:agent",
+      "kind": "view",
+      "label": "LightningAgent™"
+    },
+    {
+      "id": "view:explorer",
+      "kind": "view",
+      "label": "Explorer"
+    },
+    {
+      "id": "view:home",
+      "kind": "view",
+      "label": "Home"
+    },
+    {
+      "id": "view:layout",
+      "kind": "view",
+      "label": "Layout"
+    },
+    {
+      "id": "view:pds",
+      "kind": "view",
+      "label": "LightningPDS™"
+    },
+    {
+      "id": "view:schematic",
+      "kind": "view",
+      "label": "Schematic"
+    },
+    {
+      "id": "view:scm",
+      "kind": "view",
+      "label": "Source Control"
+    },
+    {
+      "id": "view:simulation",
+      "kind": "view",
+      "label": "Simulation"
+    }
+  ]
+}

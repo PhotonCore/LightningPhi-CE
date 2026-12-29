@@ -1,0 +1,32 @@
+{
+ "schema": 1,
+ "doc": "Process criteria rule table (design draft pdk-selection-and-siepic.md section 2.2): deterministic, no LLM. A rule states only the criterion and the capability-table field name it references (capability / limit_key); it never copies PDK values, which live in exactly one place, the PDK capability table (scripts/common/sandbox/pdk-capabilities.json; until that lands, see chips.py::_BUILTIN_CAPS) (A1). Verdicts: pass | gap | violated | unknown. gap = the process lacks or cannot reach it, but an alternative exists (proposing it is not forbidden, and it must be listed); violated = hard conflict with the requirement (change the process or the requirement); unknown = data is missing, and message says what. process_check.py reads this table. Professional rules and the other process-dependent stages are in process_rules_pro.json in the same directory (optional, not exported); process_dependent_stages is intersected with the stages actually present in the registry.",
+ "process_dependent_stages": [],
+ "rules": [
+  {
+   "id": "device_available",
+   "kind": "device",
+   "need": "needs.devices",
+   "capability": "devices.<device>",
+   "on_false": "gap",
+   "alternative": "Use a theoretical model for this device (ring_flow) and state in the UI that it is \"not in this process\", or bring in measured data through ext_import"
+  },
+  {
+   "id": "chip_frame",
+   "kind": "chip_frame",
+   "need": "needs.chip_frame_present",
+   "capability": "pdk_layout_profiles.json profiles.<pdk>.chip_frame.required",
+   "when_target": "shuttle_tapeout",
+   "on_missing": "gap",
+   "alternative": "Add the chip frame to the layout (size in the PDK layout profile chip_frame.default_um), or set fabrication_target back to simulation_only"
+  },
+  {
+   "id": "fabricable",
+   "kind": "fabricable",
+   "when_target": "shuttle_tapeout",
+   "capability": "fabricable",
+   "on_false": "violated",
+   "alternative": "Choose a fabricable process (fabricable = true), or set fabrication_target back to simulation_only"
+  }
+ ]
+}

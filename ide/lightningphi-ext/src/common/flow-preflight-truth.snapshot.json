@@ -1,0 +1,5 @@
+{
+ "schema": 1,
+ "note": "环节输入是否满足的真值表（ / 共用）：同一份夹具，Python（runlog.preflight / flow_stages.satisfied）与 TS 各自对账。available = 此刻已有的产物 kind；params = 本次调用给的参数；expect.missing / inputs_defaulted 按登记表里输入的先后顺序。",
+ "cases": []
+}

@@ -1,0 +1,26 @@
+# core 单测清单：每行一个脚本路径（相对仓库根），# 开头为注释。
+# 登记条件：只要标准库或 ci/requirements 锁文件里的依赖（含 install-core-deps.sh 装的 iverilog / klayout / ngspice）、不依赖内部环境、缺依赖失败而不是跳过。
+# 脚本自己带 SKIP 分支的（缺 iverilog / mcp 时退出 0），靠 run-core-tests.sh 的前置检查兜住：缺依赖在跑任何单测之前就退出 2。
+# 空清单不算通过：run-core-tests.sh 在登记 0 个时直接失败。
+core/test/common/flow_stages.py       # 环节注册表：schema 校验器的拒绝 / 接受用例、与导出版注册表的一致性
+core/test/common/ce_core_common.py    # safe_fs / roots / runlog：不跟随符号链接、运行目录规则、环节证据与前置检查
+core/test/common/ce_ring_stage_chain.py  # 微环示例环节链：example_ring → drc → verify → netlist → sim
+core/test/common/ce_siepic_driver.py  # SiEPIC 环节驱动：GPL 边界、命令行与注册表对得上、runner 退出码约定
+core/test/common/ce_kb_split.py       # 基础 / 专业拆分：没有专业文件时基础功能照常可用
+core/test/common/pdk_open.py          # 开源 PDK 登记、摘要校验、能力表合并（不联网）
+core/test/common/ce_agent.py          # LightningAgent 命令行：假模型服务驱动整条循环、提示词与工具清单一致
+core/examples/amplifier/test_amplifier.py  # 模拟流程最小示例（放大器）：ngspice 仿真对手算、判定两个方向、非法参数、缺 ngspice 退出码 2；没有 ngspice 时失败而非跳过
+core/test/common/ce_pds_cli.py        # PDS 命令行：子进程里 import gdsfactory 真实生成，缺 gdsfactory 退出码 2（失败而非跳过）
+core/examples/sequencer/test_sequencer.py  # 序列发生器示例（12 条）：生成 RTL、iverilog 编译与行为仿真、约束判定、非法参数；依赖 iverilog（前置检查保证在）
+core/examples/sequencer/test_synth.py  # synth 环节：yosys 综合、缺 yosys 时环节明确失败不留 synth.json；用 venv 里的 yowasp-yosys，缺则退出 2
+core/test/common/stage_mcp.py  # 环节 MCP 服务：工具清单由注册表派生、真起 stdio 服务用官方 SDK 客户端调用、缺依赖 / 路径穿越等错误边界；依赖 mcp 包
+core/test/common/ce_mcp_run.py  # 经 MCP 客户端真实跑通 siepic 整条链（example_ring → drc → verify → netlist → sim）、序列发生器与放大器；缺依赖退出 2
+core/test/common/ce_ring_smoke.py  # 单环示例四步冒烟（README 3.4）：DRC 0 违规、verify 连通、网表、仿真有 ≥ 8 个谐振；缺依赖退出 2
+core/test/common/pdk_layout_profile.py  # PDK 版图配置：条目 / schema / layers_ref、未核字段不当事实、无 ICS55 与保密 PDK、缺条目明确报错、process.json 摘要
+core/test/common/photonic_floorplan.py  # 光子最小 floorplan：芯片框 + 器件摆放 + 光栅耦合器间距检查
+core/test/Netlist/sta_json.py  # STA 参数与 sta.json：参数校验、默认值与现行写死值一致、报告解析、缺报告给原因（无 docker 时不跑容器那一档）
+core/test/Netlist/pnr.py  # pnr 环节：注册表、作业生成、ORFS 脚本、假 ORFS 跑通作业状态机、sidecar 拒绝与错误边界
+core/test/Netlist/pnr_floorplan.py  # pnr 的 floorplan 快速预览（--until）：事实解析、利用率、拒绝与不改动完整流程
+core/test/Netlist/ics55_layout.py  # ICS55 层图 → 版图配置 / GDS 层表的生成（不带数据本体，缺数据给取法）
+core/test/common/ce_exec_backend.py  # 执行后端客户端：配置校验、fail-closed、本机登录节点上的 slurm / ssh 两种目标、docker / podman、取消与返回码（假 sbatch / 运行时，不需要 Slurm 与 sshd）
+core/test/common/user_text_no_slurm.py  # 术语守卫：用户可见文字用 remote cluster，不写具体调度器名

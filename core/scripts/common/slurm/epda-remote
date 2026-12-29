@@ -1,0 +1,6 @@
+#!/usr/bin/env python3
+# Client entry point: implementation and usage in epda_remote.py next to this file.
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+import epda_remote
+sys.exit(epda_remote.main())

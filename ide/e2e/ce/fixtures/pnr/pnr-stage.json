@@ -1,0 +1,208 @@
+{
+ "id": "pnr",
+ "domain": "digital",
+ "label": "Physical implementation (ORFS: synthesis, floorplan, place, CTS, route, finish) from RTL to a final GDS with layer properties; reports DRC iterations, setup slack, area and power, and does not change any constraint verdict",
+ "command": "python3 scripts/e2e_pnr_stub.py --run {run}",
+ "requires": [],
+ "after": [
+  "export",
+  "sequencer"
+ ],
+ "env": "slurm",
+ "needs_design": false,
+ "produces": [
+  "json",
+  "gds"
+ ],
+ "pdk": [
+  "sky130hd",
+  "gf180mcuD",
+  "ihp-sg13g2",
+  "ics55-rvt"
+ ],
+ "inputs": [
+  {
+   "kind": "rtl_source",
+   "need": "required"
+  }
+ ],
+ "outputs": [
+  {
+   "kind": "layout_gds",
+   "file": "6_final.gds"
+  },
+  {
+   "kind": "pnr_result",
+   "file": "pnr.json"
+  },
+  {
+   "kind": "pnr_result",
+   "file": "6_final.odb"
+  },
+  {
+   "kind": "pnr_result",
+   "file": "6_final.def"
+  },
+  {
+   "kind": "pnr_result",
+   "file": "6_final.v"
+  },
+  {
+   "kind": "pnr_result",
+   "file": "6_final.sdc"
+  },
+  {
+   "kind": "pnr_result",
+   "file": "6_final.spef"
+  },
+  {
+   "kind": "pnr_result",
+   "file": "reports/6_finish.rpt"
+  },
+  {
+   "kind": "sta_result",
+   "file": "sta.json"
+  },
+  {
+   "kind": "sta_result",
+   "file": "reports/6_sta.rpt"
+  }
+ ],
+ "params_schema": {
+  "params": {
+   "utilization": {
+    "type": "number",
+    "minimum": 5,
+    "maximum": 90,
+    "flag": "--utilization",
+    "label": "Core utilization (%)",
+    "description": "Target standard-cell utilization of the core area (default 40). Cannot be combined with die_area / core_area."
+   },
+   "aspect_ratio": {
+    "type": "number",
+    "minimum": 0.2,
+    "maximum": 5,
+    "flag": "--aspect-ratio",
+    "label": "Aspect ratio",
+    "description": "Core height divided by width (default 1). Cannot be combined with die_area / core_area."
+   },
+   "core_margin_um": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 200,
+    "flag": "--core-margin",
+    "label": "Core margin",
+    "unit": "µm",
+    "description": "Space between the die edge and the core area on every side (default 2). Used when the die is derived from utilization."
+   },
+   "die_area": {
+    "type": "string",
+    "pattern": "^ *-?[0-9]+(\\.[0-9]+)?( +-?[0-9]+(\\.[0-9]+)?){3} *$",
+    "maxLength": 64,
+    "flag": "--die-area",
+    "label": "Die area",
+    "description": "Explicit die rectangle 'x0 y0 x1 y1' in µm. Must be given together with core_area; replaces utilization and aspect ratio."
+   },
+   "core_area": {
+    "type": "string",
+    "pattern": "^ *-?[0-9]+(\\.[0-9]+)?( +-?[0-9]+(\\.[0-9]+)?){3} *$",
+    "maxLength": 64,
+    "flag": "--core-area",
+    "label": "Core area",
+    "description": "Explicit core rectangle 'x0 y0 x1 y1' in µm, inside the die. Must be given together with die_area."
+   },
+   "io_placement": {
+    "type": "string",
+    "enum": [
+     "auto",
+     "random"
+    ],
+    "flag": "--io-placement",
+    "label": "IO placement",
+    "description": "auto lets the placer put pins near their connected cells (default); random scatters them over the die edge."
+   },
+   "clock_period_ns": {
+    "type": "number",
+    "minimum": 0.1,
+    "maximum": 10000,
+    "flag": "--clock-period",
+    "label": "Clock period (ns)",
+    "description": "Period of the clock constraint (ns). Default: 10 for synth and pnr; place keeps the period of the synthesis constraints."
+   },
+   "clock_uncertainty_ns": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 1000,
+    "flag": "--clock-uncertainty",
+    "label": "Clock uncertainty (ns)",
+    "description": "Setup and hold margin subtracted from every clocked path (ns). Default: 0.3 for synth, 0 for pnr; place keeps the synthesis constraints."
+   },
+   "corner": {
+    "type": "string",
+    "enum": [
+     "tt",
+     "ff"
+    ],
+    "flag": "--corner",
+    "label": "Process corner",
+    "description": "Process corner of the timing analysis (default tt). For pnr on gf180mcuD it also selects the corner of the whole flow (liberty and RC rules: tt 25 °C / 5.0 V, ff -40 °C / 5.5 V). Only the corners the PDK provides are accepted."
+   },
+   "report_paths": {
+    "type": "integer",
+    "minimum": 1,
+    "maximum": 100,
+    "flag": "--report-paths",
+    "label": "Critical paths reported",
+    "description": "Number of worst setup paths and of worst hold paths listed in sta.json (default 5)."
+   },
+   "io_delay_ns": {
+    "type": "number",
+    "minimum": 0,
+    "maximum": 10000,
+    "flag": "--io-delay",
+    "label": "I/O delay (ns)",
+    "description": "Input and output delay applied to every non-clock port, relative to the clock (ns). Default: not set, ports are unconstrained."
+   },
+   "report_io_paths": {
+    "type": "boolean",
+    "flag": "--report-io-paths",
+    "label": "Report I/O paths",
+    "description": "List paths that start at an input port or end at an output port in sta.json (default off: register-to-register only). WNS, TNS and fmax always count every constrained path."
+   },
+   "clock_ports": {
+    "type": "string",
+    "pattern": "^[A-Za-z_][A-Za-z0-9_]*(,[A-Za-z_][A-Za-z0-9_]*)*$",
+    "maxLength": 64,
+    "flag": "--clock-ports",
+    "label": "Clock ports",
+    "description": "Comma-separated clock port names of the top module. Default: every input port whose name starts with clk or clock."
+   },
+   "top": {
+    "type": "string",
+    "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+    "maxLength": 64,
+    "flag": "--top",
+    "label": "Top module",
+    "description": "Top module name. Default: the top recorded in the upstream cfg.json."
+   }
+  },
+  "exclusive": [
+   [
+    "die_area",
+    "utilization"
+   ],
+   [
+    "die_area",
+    "aspect_ratio"
+   ],
+   [
+    "core_area",
+    "utilization"
+   ],
+   [
+    "core_area",
+    "aspect_ratio"
+   ]
+  ]
+ }
+}

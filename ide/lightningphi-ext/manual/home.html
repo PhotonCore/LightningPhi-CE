@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · LightningPhi™ User Manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18.5 10 L10 18.5 L1.5 10 Z"/></svg>LightningPhi™ <span class="sub">User Manual</span></a>
+    <span class="spacer"></span>
+    <a class="home-link" href="index.html">Contents</a>
+    <a class="lang-link" href="zh-cn/home.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#create">Create new design</a></li>
+        <li><a href="#examples">Examples</a></li>
+        <li><a href="#recent">Recent workspaces</a></li>
+        <li><a href="#diagram">Flow diagram</a></li>
+        <li><a href="#controls">Playback controls</a></li>
+        <li><a href="#description">Description panel</a></li>
+        <li><a href="#problems">Troubleshooting</a></li>
+    </ul>
+</nav>
+
+<main>
+<h1>Home</h1>
+<p class="lead">The starting point: create a new design, reopen a workspace, and find the view that belongs to each step of the flow.</p>
+
+<h2 id="overview">Overview</h2>
+<p>Click the house icon at the top of the navigation bar to open the Home page; it is shown by default when the integrated development environment (IDE) is opened for the first time. The Home page has no side bar: clicking the house icon collapses the side bar, and the page uses the whole window.</p>
+<p>The page has two columns:</p>
+<table>
+    <tr><th>Left column</th><th>Right column</th></tr>
+    <tr><td><span class="ui">Create new design</span> (top)<br><span class="ui">Recent workspaces</span> (bottom)</td><td>Animated flow diagram (top)<br>Playback controls (middle)<br>Description of the current step (bottom)</td></tr>
+</table>
+<p>When the window is narrower than about 900 pixels, the columns are stacked.</p>
+
+<h2 id="create">Create new design</h2>
+<!--lf-or:home-model--><p>This box starts a new design from a description in natural language. Sending the description requires a language model: enter an endpoint, your key and a model name in the settings, see <a href="agent.html#model">Connect a model</a>.</p><!--/lf-or:home-model-->
+<ol>
+    <li>Describe the design in the box (<em>Describe what you want to design…</em>). State the design targets, such as the function, operating wavelength and size limits, and any known constraints.</li>
+    <li>Click <span class="ui">Create</span>, or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.</li>
+</ol>
+<p>To reproduce the microring resonator example, use the prompt below. It is given in Chinese, exactly as it was sent.</p>
+<div class="note">
+    <p class="note-title">Example prompt</p>
+    <p lang="zh-CN">我要设计一个硅光微环谐振器：工作波段 O 波段 1310 nm，自由光谱范围约 3 nm，插入损耗尽量低。请把这些整理成需求表。只处理这个器件，先不要运行任何环节。</p>
+</div>
+<p>LightningPhi™ then:</p>
+<ul>
+    <li>creates a requirements session named after the first words of the description;</li>
+    <li>switches to <a href="agent.html">LightningAgent™</a> and sends the description as the first chat message;</li>
+    <li>clears the box on the Home page.</li>
+</ul>
+<p><strong>Ready and next:</strong> the session has been created when the IDE shows LightningAgent™ and your message appears in the chat pane. You can rename the session in LightningAgent™.</p>
+
+<h2 id="examples">Examples</h2>
+<p>Under the description box, the <span class="ui">Try an example</span> panel lists three one-line examples: <span class="ui">Digital · stagger sequencer</span>, <span class="ui">Optical · microring resonator</span> and <span class="ui">Analog · amplifier</span>. Hover over a title to see what the example generates and its parameters.</p>
+<ol>
+    <li>Click the title of an example. The line shows the running step, then <span class="ui">Done · run &lt;name&gt;</span> and a one-line result.</li>
+    <li>The result opens in its view: the sequencer and the amplifier in <a href="schematic.html">Schematic</a>, the microring resonator in <a href="layout.html">Layout</a>.</li>
+    <li>For the microring resonator, <span class="ui">Verify and simulate</span> on its line runs the rule check, netlist extraction and simulation, and shows the results in <a href="simulation.html">Simulation</a>.</li>
+</ol>
+<p>The microring resonator example also adds a device <code>example_ring</code> to <a href="pds.html">LightningPDS™</a> with the same radius and gap, so that its layout can be regenerated there. An existing <code>example_ring</code> is not overwritten.</p>
+<p>If a tool is missing, the error is shown under the example and the title stays clickable, so you can retry after installing it.</p>
+
+<h2 id="recent">Recent workspaces</h2>
+<p>The first time you open a workspace, the IDE asks whether you trust the authors of the files in the folder. Choose <span class="ui">Yes, I trust the authors</span> to use all features; choosing <span class="ui">No, I don't trust the authors</span> opens the workspace in Restricted Mode, in which some features are unavailable.</p>
+<p>Lists the workspaces most recently opened in this IDE, up to five. The current workspace is marked <span class="ui">current</span>.</p>
+<ul>
+    <li>Click a workspace to open it in the same browser window.</li>
+    <li>When there is no record, the list shows <span class="ui">No recent workspaces</span>.</li>
+</ul>
+
+<h2 id="diagram">Flow diagram</h2>
+<p>The diagram shows the design flow from <span class="ui">Start</span> to <span class="ui">End</span> in five blocks. In the diagram, EIC stands for electronic integrated circuit and PIC for photonic integrated circuit. After LightningAgent™ the flow splits into two branches.</p>
+<pre>Start → LightningAgent™ ─┬─ LightningPDS™ → PIC Downstream ──────┬─ End
+                         └─ EIC Simulation → EIC Implementation ─┘</pre>
+<p>Each block carries the same icon as the view it opens. <span class="ui">Start</span> and <span class="ui">End</span> are markers only. The diagram illustrates the flow and opens views; it does not start any stage.</p>
+<p>The diagram plays automatically, one step at a time, in the order LightningAgent™, LightningPDS™, PIC Downstream, EIC Simulation, EIC Implementation (five steps). Each step is highlighted for about five seconds; earlier steps show as done and a light pulse runs along the connection from the previous step. After the last step it pauses briefly and starts again. The highlight shows the playback position and is independent of the progress in your workspace.</p>
+
+<h3>Opening a view from the diagram</h3>
+<p>Click a block to open its view:</p>
+<table>
+    <tr><th>Block</th><th>Opens</th></tr>
+    <tr><td>LightningAgent™</td><td><a href="agent.html">LightningAgent™</a></td></tr>
+    <tr><td>LightningPDS™ (photonic design synthesis, PDS)</td><td><a href="pds.html">LightningPDS™</a></td></tr>
+    <tr><td>PIC Downstream</td><td><a href="layout.html">Layout</a></td></tr>
+    <tr><td>EIC Simulation</td><td><a href="simulation.html">Simulation</a></td></tr>
+    <tr><td>EIC Implementation</td><td><a href="layout.html">Layout</a></td></tr>
+</table>
+
+<h2 id="controls">Playback controls</h2>
+<p>A row of controls sits below the diagram:</p>
+<table>
+    <tr><th>Control</th><th>Effect</th></tr>
+    <tr><td><span class="ui">Previous</span> (←)</td><td>Go back one step.</td></tr>
+    <tr><td><span class="ui">Play</span> / <span class="ui">Pause</span></td><td>Start or stop automatic playback.</td></tr>
+    <tr><td><span class="ui">Next</span> (→)</td><td>Go forward one step.</td></tr>
+    <tr><td><span class="ui">Replay</span> (↻)</td><td>Start again from the first step.</td></tr>
+    <tr><td>Row of dots</td><td>One dot per step; click a dot to jump to that step.</td></tr>
+</table>
+<ul>
+    <li>After you change the step by hand, playback continues from that step at the normal pace.</li>
+    <li>Previous and Next wrap around at both ends.</li>
+    <li>Playback pauses while you are in another view and resumes where it stopped.</li>
+</ul>
+
+<h2 id="description">Description panel</h2>
+<p>The panel below the controls shows the icon, name and a short description of the highlighted step. The text slides left when going forward and right when going back. With reduced motion enabled in the system settings, the text changes directly.</p>
+
+<h2 id="problems">Troubleshooting</h2>
+<dl>
+    <dt>The Home page looks empty and the side bar is open.</dt>
+    <dd>Click the house icon in the navigation bar again. The page uses the whole window when Home is the current view.</dd>
+    <dt>Clicking <span class="ui">Create</span> does nothing.</dt>
+    <dd>Check that the description box is filled in and that a workspace folder is open. Requirements sessions are stored in the <code>requirements/</code> folder of the workspace.</dd>
+</dl>
+
+<nav class="pager" aria-label="Pages">
+    <a href="index.html"><small>Previous</small>Contents</a>
+    <a class="next" href="agent.html"><small>Next</small>LightningAgent™</a>
+</nav>
+</main>
+</div>
+<script>(function(){var a=document.querySelector(".lang-link");function s(){a.setAttribute("href",a.getAttribute("href").split("#")[0]+location.hash)}s();addEventListener("hashchange",s)})();</script>
+</body>
+</html>

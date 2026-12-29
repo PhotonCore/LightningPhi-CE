@@ -1,0 +1,154 @@
+{
+ "family": "ics55",
+ "title": "ICsprout55（55nm 开源 PDK，H7C 7 轨标准单元 {vt_name}，tt / 25C / 1.2V）",
+ "restriction": "ICsprout55（ICS55）PDK 仅限研究 / 仿真，不用于商业流片；有商业化打算时须重新评估。",
+ "notice": "For education, research and test tapeouts only; see upstream notice.",
+ "pdk_open_id": "ics55",
+ "data_status": "沙箱数据 / 未验证",
+ "variants": {
+  "rvt": {
+   "V": "R",
+   "vt": "rvt",
+   "vt_name": "RVT"
+  },
+  "lvt": {
+   "V": "L",
+   "vt": "lvt",
+   "vt_name": "LVT",
+   "ff": {
+    "setup_ns": 0.03,
+    "clk_q_ns": 0.13,
+    "note": "LVT：DFFQX1H7L @ tt / 1.2V / 25C，由 scripts/Netlist/pdk/ff_const.py 从 LVT liberty 按上面 RVT 同一口径算出：建立时间 0.0306 ns（rise 0.0161 / fall 0.0306）、clk-to-q 0.1288 ns（rise 0.1288 / fall 0.1008），四舍五入到 0.01 ns。沙箱数据 / 未验证，只是库的标称值，不是硅验证"
+   }
+  },
+  "hvt": {
+   "V": "H",
+   "vt": "hvt",
+   "vt_name": "HVT",
+   "ff": {
+    "setup_ns": 0.07,
+    "clk_q_ns": 0.25,
+    "note": "HVT：DFFQX1H7H @ tt / 1.2V / 25C，由 scripts/Netlist/pdk/ff_const.py 从 HVT liberty 按上面 RVT 同一口径算出：建立时间 0.0701 ns（rise 0.0457 / fall 0.0701）、clk-to-q 0.2525 ns（rise 0.2525 / fall 0.2015），四舍五入到 0.01 ns。沙箱数据 / 未验证，只是库的标称值，不是硅验证"
+   }
+  }
+ },
+ "known_sha256": {
+  "rvt": "0057c20f3d9c3deec735cb32e3f14bd26ba8e0fabd54fbaaff7c65ba6490de90",
+  "lvt": "245c2b7077283d9b381e0da4576098a8a6d55ee48b11cdf6578a380f81669d55",
+  "hvt": "b3a27047041e8669b4b1cfa79dae52bd12e41ddbc488150f19acbcacb3058690"
+ },
+ "data_root_env": "ACCEL_ICS55_PDK",
+ "data_root_rel": "pdks/icsprout55-pdk",
+ "liberty": {
+  "rel_path": "IP/STD_cell/ics55_LLSC_H7C_V1p10C100/ics55_LLSC_H7C{V}/liberty/ics55_LLSC_H7C{V}_typ_tt_1p2_25_nldm.lib",
+  "known_info": {
+   "name": "ics55_LLSC_H7C{V}",
+   "corner": "tt",
+   "temp_c": 25,
+   "vdd": 1.2
+  }
+ },
+ "sta": {
+  "note": "OpenSTA 能选的工艺角：只列有 liberty 的角。ics55 只有 typ_tt_1p2_25 一份 liberty，路径随 Vt 档在 liberty.rel_path",
+  "corners": {
+   "tt": {"temp_c": 25, "vdd": 1.2, "liberty": "flow"}
+  }
+ },
+ "cells": {
+  "name_regex": "[A-Z][A-Z0-9]*H7[RLH]",
+  "seq_regex": "^(S?DFF|ESDFF|MSDFF|LAT|ICG)",
+  "driving_cell": "INVX2H7{V}",
+  "driving_pin": "Y",
+  "flop_regex": "(?:S?DFF|ESDFF)\\w*H7[RLH]",
+  "output_pins": ["Y", "Q", "QN", "S", "CO", "Z", "ECK"]
+ },
+ "ff": {
+  "setup_ns": 0.04,
+  "clk_q_ns": 0.15,
+  "note": "RVT：DFFQX1H7R @ tt / 1.2V / 25C。口径同 sky130hd 的取法并由 ff_const.py 固定下来：建立时间取（D、CK）转换都在最小档（0.012 ns）的 max(rise, fall)，库里是 0.0331 ns，已发布值取 0.04（向上取）；clk-to-q 取 CK 转换最小档、负载 8.3 fF 的 max(rise, fall)，库里是 0.1508 ns，取 0.15。LVT / HVT 在 variants.<vt>.ff 里各自标定，不再共用这一组"
+ },
+ "sdc": {
+  "clock_transition_ns": 0.09,
+  "max_transition_ns": 0.795,
+  "max_fanout": 16,
+  "source": {
+   "clock_transition_ns": "估计值：pre-CTS 理想时钟的转换时间，取 BUFX8H7R（RVT，tt/1.2V）驱动一簇 16 个触发器时钟脚（约 34 fF）的输出转换，按库的 30%/70% 阈值约 0.09 ns；不是 liberty 属性，不是签核值",
+   "max_transition_ns": "ics55 RVT liberty 每个输入脚的 max_transition 都是 0.795659 ns，向下取整到 0.795",
+   "max_fanout": "liberty 没有 max_fanout 属性，无出处；保留 16 是实验结论：place 级 fmax 在 8 / 16 / 32 为 155.2 / 172.9 / 173.0 MHz，16 已不吃亏、8 会损失 18 MHz（沙箱数据 / 未验证）"
+  }
+ },
+ "wire_rc": {
+  "signal_layer": "MET2",
+  "clock_layer": "MET4",
+  "source": {
+   "signal_layer": "ORFS PlatformBringUp.md / OpenROAD discussion #3943：set_wire_rc 取「常见情形的代表层」，ORFS 示例是信号 M2、时钟顶层；ICS55 官方 PDK 仓库 techfile/ICsprout55_TYP.captab（main daa0e7a）的电容表给最小线宽线、邻线间距 0.2 µm 时空 / 密两种环境的均值约 0.157 fF/µm、最小节距密排约 0.231 fF/µm，MET2 的 techLEF 值 0.1889 fF/µm 落在这个区间内；MET1 的 0.1365 fF/µm 低于区间下端，且 MET1 主要走单元内 / 局部连线，不作代表层。服务端已装的是 v1（e0b1122，无 techfile 目录），逐层 R / C 来自 techLEF 并用 set_wire_rc -layer 实测核过",
+   "clock_layer": "无专门出处：MET2 / MET3 / MET4 的电学参数在 captab 里相同，place 级时钟是理想时钟，换成 MET5 的 fmax 与 MET4 逐位相同（实验 E02），所以这一层在本流程里不起作用；真正有影响要等 CTS，见 README 的遗留项"
+  },
+  "per_layer_um": {
+   "MET1": {"r_ohm": 1.247, "c_ff": 0.1365},
+   "MET2": {"r_ohm": 0.914, "c_ff": 0.1889},
+   "MET3": {"r_ohm": 0.914, "c_ff": 0.1925},
+   "MET4": {"r_ohm": 0.914, "c_ff": 0.1925},
+   "MET5": {"r_ohm": 0.914, "c_ff": 0.1314}
+  }
+ },
+ "dont_use_regex": "^(FILL|ANT2H7|ANT4H7|DLY|TBUF|TINV|TIE|MSDFF|ICG|SDFF)",
+ "orfs": {
+  "builtin_platform": false,
+  "generated_platform": true,
+  "platform": "ics55-{vt}",
+  "platform_dir": "/work/platforms/ics55-{vt}",
+  "make_vars": {},
+  "pdk_open_id": "ics55",
+  "lyp": {
+   "pdk_rel": null,
+   "platform_file": "/work/platforms/ics55-{vt}/ics55.lyp",
+   "note": "Generated for the job by pdk/ics55_layout.py from the upstream layer map in the registered ics55 data (pdk_open.py); not committed and not shipped."
+  },
+  "note": "ORFS 整流程（floorplan→route→finish）要的平台项。ORFS 没有 ICS55 平台，由 pdk.py orfs-platform 按本块 + 上面的 liberty / LEF / wire_rc 生成一份自定义平台（PLATFORM_HOME 指到作业目录）；线 RC / 站点 / 引脚层 / 布轨仍走 ics55.tcl，不在这里复制第二份。沙箱数据 / 未验证：下面带「假设」的项没有 DRC / 版图规则文件佐证。",
+  "process": 55,
+  "tie_hi": {"cell": "TIEHIH7{V}", "pin": "Z"},
+  "tie_lo": {"cell": "TIELOH7{V}", "pin": "Z"},
+  "min_buf": {"cell": "BUFX4H7{V}", "in": "A", "out": "Y"},
+  "abc_driver_cell": "BUFX2H7{V}",
+  "lpflow_map": null,
+  "site": "core7",
+  "io_layers": {"h": "MET3", "v": "MET2"},
+  "routing_layers": {"min": "MET1", "min_clk": "MET3", "max": "MET5"},
+  "tap_cell": "FILLTAPH7{V}",
+  "tap_distance_um": 15,
+  "fill_cells": ["FILLER64H7{V}", "FILLER32H7{V}", "FILLER16H7{V}", "FILLER8H7{V}", "FILLER4H7{V}", "FILLER2H7{V}", "FILLER1H7{V}"],
+  "place_density": 0.60,
+  "pdn": {
+   "rail": {"layer": "MET1", "width_um": 0.16},
+   "straps": [
+    {"layer": "MET4", "width_um": 0.4, "pitch_um": 12.0, "offset_um": 6.0},
+    {"layer": "MET5", "width_um": 0.4, "pitch_um": 12.0, "offset_um": 6.0}
+   ],
+   "pin_layer": "MET5",
+   "source": "rail 宽度取标准单元 LEF 里 VDD / VSS 的 MET1 条（y -0.08..0.08 与 1.32..1.48，0.16 um）；straps 的宽度 / 节距是假设（techLEF 只给最小线宽 0.1 um、没有电迁移 / IR 规则），只为让整流程能收敛，不是签核电源网络"
+  },
+  "source": {
+   "tap_distance_um": "假设：无 DRC / latch-up 规则文件（服务端 PDK v1 没有），取 15 um，量级同 sky130hd 平台的 14 um",
+   "tap_cell": "FILLTAPH7R：标准单元库里唯一的 tap / welltie 单元（宽 0.4 um，MET1 供电条）",
+   "fill_cells": "FILLER1..64H7R（宽 0.2..12.8 um）；FILLCAP*（去耦）不用，filler 从大到小排",
+   "tie_buf": "pin 名来自标准单元 LEF：TIEHI/LOH7R 输出 Z；BUFX4H7R 输入 A、输出 Y（与 sky130 的 conb_1 / buf_4 同一角色）",
+   "place_density": "与 sky130hd 平台同值 0.60（仅为缺省，整流程由 CORE_UTILIZATION + PLACE_DENSITY_LB_ADDON 重算）"
+  },
+  "gds": {
+   "std_cell_rel": "IP/STD_cell/ics55_LLSC_H7C_V1p10C100/ics55_LLSC_H7C{V}/gds/ics55_LLSC_H7C{V}.gds",
+   "layermap_rel": "techfile/icsprout55.layermap",
+   "note": "6_final.gds 需要 pdk_open 登记 ics55（固定提交 + 发布包）取到的数据：标准单元 GDS 来自发布包、层映射在上游仓库 techfile/。KLayout 技术文件（.lyt）、层属性（.lyp）、ORFS GDS_LAYER_MAP 由 ics55_layout.py 从上游层映射现生成，不入仓。旧版 v1 检出（e0b1122，无 GDS / 层映射）没有这些文件时，平台只生成到布线 + 报告，不出 GDS（沙箱数据 / 未验证）"
+  },
+  "unavailable": {
+   "drc_lvs": "上游只有 Calibre 的 DRC / LVS 规则卡，没有 KLayout 签核卡：本流程不做签核 DRC / LVS，版图视图不显示 DRC 入口（OpenROAD detailed_route 的 DRC 计数只是布线器自检，不是签核）",
+   "rcx": "没有 OpenRCX 规则（RCX_RULES）：finish 的寄生用全局布线估计 estimate_parasitics -global_routing，不是抽取值"
+  }
+ },
+ "openroad": {
+  "platform_tcl": "ics55.tcl",
+  "set_dont_use": true,
+  "tech_lef": "prtech/techLEF/N551P6M_ecos.lef",
+  "sc_lef": "IP/STD_cell/ics55_LLSC_H7C_V1p10C100/ics55_LLSC_H7C{V}/lef/ics55_LLSC_H7C{V}_ecos.lef"
+ }
+}

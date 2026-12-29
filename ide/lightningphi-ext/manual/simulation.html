@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulation · LightningPhi™ User Manual</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<header class="top">
+    <a class="brand" href="index.html"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 L18.5 10 L10 18.5 L1.5 10 Z"/></svg>LightningPhi™ <span class="sub">User Manual</span></a>
+    <span class="spacer"></span>
+    <a class="home-link" href="index.html">Contents</a>
+    <a class="lang-link" href="zh-cn/simulation.html" hreflang="zh-CN" lang="zh-CN">中文</a>
+</header>
+
+<div class="wrap">
+<nav class="toc" aria-label="On this page">
+    <h2>On this page</h2>
+    <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#runs">Run list</a></li>
+        <!--lf-or:simulation-link-toc--><!--/lf-or:simulation-link-toc-->        <li><a href="#waveforms">Viewing waveforms</a></li>
+        <li><a href="#spice">SPICE testbench runs</a></li>
+        <li><a href="#model-draft">Behavioral model draft</a></li>
+        <li><a href="#testbenches">Testbenches</a></li>
+        <li><a href="#pnr">From RTL to GDS</a></li>
+        <li><a href="#timing">Timing</a></li>
+        <li><a href="#stale">Changing the PDK and Run again</a></li>
+        <li><a href="#problems">Troubleshooting</a></li>
+    </ul>
+</nav>
+
+<main>
+<h1>Simulation</h1>
+<p class="lead">Run Simulation Program with Integrated Circuit Emphasis (SPICE) testbenches, and view results and waveforms.</p>
+
+<h2 id="overview">Overview</h2>
+<p>The sidebar of the Simulation view (pulse icon) has the following main sections. The main area shows run tabs and Surfer waveform tabs.</p>
+<table>
+    <tr><th>Section</th><th>Contents</th></tr>
+    <tr><td><span class="ui">Runs</span></td><td>SPICE testbench runs in <code>out/runs/</code>.</td></tr>
+    <tr><td><span class="ui">Waveforms</span></td><td><code>.vcd</code>, <code>.fst</code> and <code>.ghw</code> files in the workspace.</td></tr>
+    <tr><td><span class="ui">Testbenches</span></td><td>SPICE testbenches.</td></tr>
+    <tr><td><span class="ui">Toolchain</span></td><td>The platform provides the tools; this section only states so.</td></tr>
+</table>
+<p>Simulation tools run on the platform; they need no setup by you.</p>
+
+<h2 id="runs">Run list</h2>
+<p>The <span class="ui">Runs</span> section lists runs, newest first. Click a run to open its run page in the main area. A person icon marks runs of the active requirements session.</p>
+<p>To start a run, click + in the <span class="ui">Runs</span> title, or click ▶ on a row of the <span class="ui">Testbenches</span> section (see <a href="#spice">SPICE testbench runs</a>).</p>
+<p>After a run finishes, if the results area of the run page has not updated, reload the page and open the run again. Once a run has exported RTL, <span class="ui">RTL schematic</span> in the header opens the hierarchy diagram in the <a href="schematic.html">Schematic</a> view.</p>
+
+<!--lf-or:simulation-link--><!--/lf-or:simulation-link--><h2 id="waveforms">Viewing waveforms</h2>
+<p>Waveforms are shown in the Surfer viewer, one tab per file. The viewer follows the interface theme.</p>
+<ul>
+    <li>Click a file in the <span class="ui">Waveforms</span> section to open it; an open file is brought to the front.</li>
+    <li>Clicking a <code>.vcd</code>, <code>.fst</code> or <code>.ghw</code> file in the Explorer switches to the Simulation view and opens it.</li>
+    <li>For an empty viewer, click <span class="ui">New Surfer Tab</span> (+) in the section title, or choose <span class="ui">Menu → View → New Surfer Tab</span>.</li>
+</ul>
+
+<h2 id="spice">SPICE testbench runs</h2>
+<p>SPICE testbenches run with ngspice on the platform.</p>
+<h3>Starting a run</h3>
+<ol>
+    <li>In the <span class="ui">Testbenches</span> section, click ▶ (<span class="ui">Run with ngspice</span>) at the end of the testbench row. You can also click + in the <span class="ui">Runs</span> title, set <span class="ui">Kind</span> to <span class="ui">SPICE testbench</span>, choose the <span class="ui">Testbench</span> and click <span class="ui">Run</span>.</li>
+    <li>The run appears in <span class="ui">Runs</span> and opens in a run tab.</li>
+</ol>
+<h3>Process Design Kit</h3>
+<p>The Process Design Kit (PDK) is that of the chip the testbench belongs to in <a href="workspace.html#chips"><code>chips.json</code></a>, shown in the dialog under <span class="ui">PDK</span>. A testbench outside every chip loads no PDK models (<em>no PDK</em>). Relative <code>.include</code> and <code>.lib</code> paths resolve from the folder of the testbench.</p>
+<h3>Results</h3>
+<ul>
+    <li><strong>Measurements.</strong> The Summary page lists the name, value and raw value of every <code>.meas</code> statement. Add <code>.meas</code> statements to get numeric results.</li>
+    <li><strong>Waveforms.</strong> <span class="ui">Open waveform</span> shows node voltages and branch currents in Surfer. Sweeps (<code>.dc</code>, <code>.ac</code>) use the point index as the x axis. Only the last analysis is converted.</li>
+    <li><strong>Log.</strong> The full ngspice log.</li>
+</ul>
+<p>A testbench with its own <code>.control</code> block runs as written; its waveforms come from the <code>.raw</code> file it writes.</p>
+
+<h2 id="model-draft">Behavioral model draft</h2>
+<p>After a SPICE run finishes, <span class="ui">Model draft</span> in the run tab generates a draft behavioral model of the circuit under test from the results.</p>
+<ul>
+    <li><strong>Circuit under test.</strong> A subcircuit instance of the testbench, preferring names containing <em>dut</em>. Without one, the whole testbench top level.</li>
+    <li><strong>Parameters.</strong> Gain, operating points, output limits, bandwidth, delay and supply current come from the transient waveforms and measurements. Parameters that cannot be extracted take defaults and carry a warning.</li>
+    <li><strong>Files.</strong> Written to <code>models/</code> next to the testbench: a Verilog-A model (<code>.va</code>), a real-number SystemVerilog model (<code>.rnm.sv</code>) and a parameter file (<code>.model.json</code>). Overwriting requires confirmation.</li>
+</ul>
+<p>The model has linear gain, output limits and one pole. Use it as a starting point for writing a model and review every item.</p>
+
+<h2 id="testbenches">Testbenches</h2>
+<p>The <span class="ui">Testbenches</span> section lists <code>.spice</code>, <code>.sp</code> and <code>.cir</code> files with an analysis statement (<code>.tran</code>, <code>.dc</code>, <code>.ac</code>, <code>.op</code>, <code>.noise</code> and so on) or a <code>.control</code> block. Each row shows the chip, the PDK and a ▶ button.</p>
+
+<h2 id="pnr">From RTL to GDS (<code>pnr</code>)</h2>
+<p>The stage <code>pnr</code> runs the open-source flow OpenROAD-flow-scripts on the RTL of the sequencer (synthesis, floorplan, placement, clock tree, routing) and writes <code>pnr/6_final.gds</code> with its <code>.lyp</code> layer file. Run <code>sequencer</code> first, then press <span class="ui">Run</span> next to <code>pnr</code>; the dialog holds the floorplan and timing parameters. When the stage is ready, <span class="ui">Open in Layout</span> shows the result.</p>
+<ul>
+    <li><strong>Container runtime.</strong> The stage needs Docker or Podman, or a P&amp;R service set up by the operator. Without either it fails with <em>P&amp;R is not available in this deployment</em> and nothing else is affected. The flow image is downloaded from its upstream when it is not yet present.</li>
+    <li><strong>Process.</strong> The PDK of the digital chip in <code>chips.json</code> (<span class="ui">Choose Chips and PDK…</span>): sky130A, gf180mcuD, ihp-sg13g2 or ICS55; sky130A when no digital chip is listed. ICS55 is for education, research and test tapeouts only, needs its data under <code>PDK_ROOT</code> and a local container runtime.</li>
+    <li>The result is information, not a foundry sign-off, and does not change the verdict of the sequencer.</li>
+</ul>
+
+<h2 id="timing">Timing</h2>
+<p>Below the stage table, <span class="ui">Timing</span> shows the setup and hold results of a stage that wrote timing data: worst and total negative slack, worst slack, whether the constraint is met, the maximum frequency, the parameters and corner, and the critical paths. Click a path to see it pin by pin. <span class="ui">Show in Layout</span> opens the layout with the path as a report: markers are drawn at the cell centers, and the <span class="ui">RDB</span> tab lists them by instance name. When no timing analysis ran it says <em>No timing result</em> with the reason.</p>
+
+<h2 id="stale">Changing the PDK and Run again</h2>
+<p>Each stage that depends on the process (for example <code>pnr</code>) records which PDK, variant and process settings of its chip it used. When you change them with <span class="ui">Choose Chips and PDK…</span> afterwards, the earlier result no longer matches the chip. The interface marks it <em>Process changed — result is stale</em> and names what changed (for example <em>chip top: PDK sky130A → ihp-sg13g2</em>): in the <span class="ui">State</span> column of the stage row, above the <span class="ui">Timing</span> summary, below the layout file in the <span class="ui">Layout</span> list, and in the <span class="ui">Floorplan</span> section. A stage that was built from a stale stage is marked too. Nothing is deleted or changed: the old files stay as they are.</p>
+<p>A stage that is ready or failed has <span class="ui">Run again</span>. The form opens with the parameters of the last run, which you can edit. The stage then runs in a <strong>new run</strong> (the name ends in <code>-again</code>) that starts from copies of the upstream results of the old run, with the chip's current PDK. The old run and its results are not touched, so the two results can be compared. The mark disappears for the new result.</p>
+
+<h2 id="problems">Troubleshooting</h2>
+<dl>
+    <dt><em>ngspice run failed</em>.</dt>
+    <dd>Check the <span class="ui">Log</span> page, the model files referenced by the netlist and the PDK of the chip.</dd>
+    <dt>"The testbench has no .meas statements."</dt>
+    <dd>The run completed. Add <code>.meas</code> statements to see values on the Summary page; node waveforms are already available.</dd>
+</dl>
+
+<nav class="pager" aria-label="Pages">
+    <a href="schematic.html"><small>Previous</small>Schematic</a>
+    <a class="next" href="layout.html"><small>Next</small>Layout</a>
+</nav>
+</main>
+</div>
+<script>(function(){var a=document.querySelector(".lang-link");function s(){a.setAttribute("href",a.getAttribute("href").split("#")[0]+location.hash)}s();addEventListener("hashchange",s)})();</script>
+</body>
+</html>

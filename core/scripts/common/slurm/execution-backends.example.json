@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "note": "Example execution-backends.json. Copy it to ~/.config/epda/execution-backends.json (or /etc/epda/, or point EPDA_EXEC_BACKENDS at it), edit the targets, then run: epda-remote check <id>. Users only ever pick a target id; host names and paths stay here.",
+  "targets": [
+    {
+      "id": "cluster",
+      "display_name": "Remote cluster",
+      "scheduler": "slurm",
+      "host": "login.example.org",
+      "ssh_user": "epda",
+      "credential_ref": "cluster-key",
+      "partition": "batch",
+      "workdir": "/scratch/epda",
+      "runtime": "docker",
+      "limits": {"cpus": 16, "mem": "64G", "max_time": "04:00:00"}
+    },
+    {
+      "id": "this-machine",
+      "display_name": "This machine (scheduler login node)",
+      "scheduler": "slurm",
+      "host": "localhost",
+      "ssh_user": "epda",
+      "credential_ref": "unused",
+      "partition": "batch",
+      "workdir": "/scratch/epda",
+      "limits": {"cpus": 8, "mem": "32G", "max_time": "02:00:00"}
+    },
+    {
+      "id": "plain-host",
+      "display_name": "Remote machine without a scheduler",
+      "scheduler": "ssh",
+      "host": "build.example.org",
+      "ssh_user": "epda",
+      "credential_ref": "build-key",
+      "partition": "none",
+      "workdir": "/srv/epda",
+      "runtime": "podman",
+      "limits": {"cpus": 8, "mem": "32G", "max_time": "02:00:00"}
+    }
+  ]
+}

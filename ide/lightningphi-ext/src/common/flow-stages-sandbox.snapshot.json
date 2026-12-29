@@ -1,0 +1,777 @@
+{
+ "schema": 1,
+ "envs": {
+  "local": {
+   "label": "Lightweight, runs in place",
+   "backend": false,
+   "approval": false,
+   "image_role": "agent"
+  },
+  "container": {
+   "label": "Runs inside a tool image",
+   "backend": true,
+   "approval": false,
+   "image_role": "tool"
+  },
+  "slurm": {
+   "label": "Heavy job, queued",
+   "backend": true,
+   "approval": true,
+   "image_role": "tool"
+  }
+ },
+ "artifacts": {
+  "rtl_source": {
+   "label": "Synthesizable top-level RTL plus its cfg.json (core.sv + cfg.json with the top module name; produced by export and by sequencer, read by pnr)",
+   "origin": "stage"
+  },
+  "pnr_result": {
+   "label": "Physical implementation result (pnr.json: DRC iterations, setup slack, area, power, stage wall-clock, pinned PDK / ORFS image; final netlist, SDC, SPEF, ODB, DEF and reports; produced by pnr)",
+   "origin": "stage"
+  },
+  "sta_result": {
+   "label": "Static timing result (sta.json: setup / hold WNS, TNS, per-clock worst slack, fmax, the worst paths stage by stage with instance names and, when placed, coordinates; status \"unavailable\" with a reason when STA could not run; plus the OpenSTA text report)",
+   "origin": "stage"
+  },
+  "layout_gds": {
+   "label": "本次 run 的器件版图（GDS，环调制器 / 环滤波器；pic_layout 产出）",
+   "origin": "stage"
+  },
+  "siepic_layout": {
+   "label": "EBeam layout (GDS / OAS, drawn with the SiEPIC EBeam component library; supplied by the user, or the example ring layout ring.gds produced by example_ring)",
+   "origin": "user"
+  },
+  "siepic_drc": {
+   "label": "EBeam layout rule check result (drc.json summary + drc.lyrdb marker database; produced by siepic_drc)",
+   "origin": "stage"
+  },
+  "siepic_verify": {
+   "label": "EBeam layout verification result (verify.json + verify.lyrdb; produced by siepic_verify)",
+   "origin": "stage"
+  },
+  "siepic_netlist": {
+   "label": "EBeam optical netlist (netlist.spi + netlist.json: components, nets, waveguide lengths; produced by siepic_netlist)",
+   "origin": "stage"
+  },
+  "siepic_sparams": {
+   "label": "EBeam circuit S-parameters (sparams.json, fixed interface; produced by siepic_sim)",
+   "origin": "stage"
+  },
+  "pds_layout": {
+   "label": "Parametric device layout (layout.gds + layout.lyp; produced by pds_build)",
+   "origin": "stage"
+  },
+  "pds_result": {
+   "label": "Build result of the parametric layout (layout.json build record, result.json status and paths; produced by pds_build)",
+   "origin": "stage"
+  },
+  "sequencer_report": {
+   "label": "Constraint verdict report of the sequencer (report/report.json: constraints_met, timing, simulation / cross-check conclusions, plus area and logic depth when synth is on; produced by sequencer)",
+   "origin": "stage"
+  },
+  "sequencer_core": {
+   "label": "Synthesizable SystemVerilog of the sequencer (export/core.sv + cfg.json, top module stagger_seq_cfg; produced by sequencer)",
+   "origin": "stage"
+  },
+  "sequencer_wave": {
+   "label": "RTL waveform of the sequencer's directed power-up / power-down (rtl/stagger_seq.vcd; produced by sequencer)",
+   "origin": "stage"
+  },
+  "sequencer_check": {
+   "label": "Cross-check result between the sequencer's cycle model and its RTL (sim/sim.json, rtl/rtl.json, plus synth/synth.json when synth is on; produced by sequencer)",
+   "origin": "stage"
+  },
+  "amplifier_report": {
+   "label": "Verdict report of the analog amplifier (report.json: metrics, operating point, hand-calculation cross-check, verdict against the targets and margins; produced by amplifier)",
+   "origin": "stage"
+  },
+  "amplifier_netlist": {
+   "label": "SPICE netlist of the analog amplifier (amp.cir; produced by amplifier)",
+   "origin": "stage"
+  },
+  "amplifier_sim": {
+   "label": "Raw ngspice output of the analog amplifier (sim.log log, ac.dat AC sweep data; produced by amplifier)",
+   "origin": "stage"
+  }
+ },
+ "stages": [
+  {
+   "id": "example_ring",
+   "domain": "photonic",
+   "label": "EBeam single-ring resonator example layout generation (SiEPIC EBeam component library, double-bus ring: 2 half-ring couplers, 4 grating couplers, 4 waveguide segments, 1 opt_in label): produces ring.gds from the ring radius r and coupling gap g, which can be used directly as the layout input of siepic_drc / siepic_verify / siepic_netlist",
+   "command": "tools.sock example_ring {run}",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "gds"
+   ],
+   "pdk": [
+    "siepic-ebeam"
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "kind": "siepic_layout",
+     "file": "ring.gds"
+    }
+   ],
+   "params_schema": {
+    "params": {
+     "r_um": {
+      "type": "number",
+      "minimum": 2,
+      "maximum": 50,
+      "flag": "--r-um",
+      "label": "Ring radius",
+      "unit": "µm",
+      "description": "Ring radius, default 10. The layout is produced for any value in range, but the EBeam compact model only covers a few (r, g) data points (r = 3 / 5 / 10 / 18 µm, each with a few gaps g, e.g. r=10 µm with 0.1 / 0.15). Off a data point the layout, DRC, verification and netlist still work; only siepic_sim with lut_exact rejects it (the default lookup ignores r and g)."
+     },
+     "g_um": {
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 1,
+      "flag": "--g-um",
+      "label": "Coupling gap",
+      "unit": "µm",
+      "description": "Coupling gap between the ring and the bus, default 0.2. For the data points see the r_um description (r=3 µm with 0.05 / 0.06 / 0.08 / 0.1, r=5 µm with 0.05 / 0.06 / 0.1, r=10 µm with 0.1 / 0.15, r=18 µm with 0.2). Off a data point the layout is still produced; spectrum simulation is handled as described under r_um."
+     },
+     "chip": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+      "maxLength": 32,
+      "flag": "--chip",
+      "label": "Chip",
+      "description": "Chip name in chips.json; by default the only chip whose process is siepic-ebeam. If the chip's process is not siepic-ebeam, this stage refuses to run and says why."
+     }
+    }
+   }
+  },
+  {
+   "id": "siepic_drc",
+   "domain": "photonic",
+   "label": "SiEPIC EBeam layout rule check (a DRC rule subset, self-check, not foundry sign-off)",
+   "command": "tools.sock siepic_drc {run}",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "pdk": [
+    "siepic-ebeam"
+   ],
+   "inputs": [
+    {
+     "kind": "siepic_layout",
+     "need": "required",
+     "param": "gds"
+    }
+   ],
+   "outputs": [
+    {
+     "kind": "siepic_drc",
+     "file": "drc.json"
+    },
+    {
+     "kind": "siepic_drc",
+     "file": "drc.lyrdb"
+    }
+   ],
+   "params_schema": {
+    "params": {
+     "gds": {
+      "type": "string",
+      "pattern": "^([A-Za-z0-9_][A-Za-z0-9_-]*/){0,5}[A-Za-z0-9_][A-Za-z0-9_.-]*\\.(gds|oas|GDS|OAS)$",
+      "maxLength": 64,
+      "flag": "--gds",
+      "label": "Layout file",
+      "description": "EBeam layout in the run directory (GDS / OAS, path relative to the run directory); it must be drawn with the SiEPIC EBeam component library. Layouts with DFT labels are not supported."
+     },
+     "chip": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+      "maxLength": 32,
+      "flag": "--chip",
+      "label": "Chip",
+      "description": "Chip name in chips.json; by default the only chip whose process is siepic-ebeam. If the chip's process is not siepic-ebeam, this stage refuses to run and says why."
+     },
+     "cell": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_$.-]{1,64}$",
+      "maxLength": 64,
+      "flag": "--cell",
+      "label": "Top cell",
+      "description": "Name of the cell to check when the layout has several top cells; leave empty when there is only one."
+     },
+     "offprocess_cells": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_$.-]{1,64}(,[A-Za-z0-9_$.-]{1,64}){0,7}$",
+      "maxLength": 64,
+      "flag": "--offprocess-cells",
+      "label": "Off-process device cells",
+      "description": "Cell names, comma-separated, of devices outside the EBeam process (black boxes such as modulators / detectors): only their ports and device outline are kept, and no DRC is reported for them."
+     }
+    },
+    "required": [
+     "gds"
+    ]
+   }
+  },
+  {
+   "id": "siepic_verify",
+   "domain": "photonic",
+   "label": "SiEPIC EBeam layout verification (missing connections, waveguide mismatches, bend point counts, component recognition)",
+   "command": "tools.sock siepic_verify {run}",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "pdk": [
+    "siepic-ebeam"
+   ],
+   "inputs": [
+    {
+     "kind": "siepic_layout",
+     "need": "required",
+     "param": "gds"
+    }
+   ],
+   "outputs": [
+    {
+     "kind": "siepic_verify",
+     "file": "verify.json"
+    },
+    {
+     "kind": "siepic_verify",
+     "file": "verify.lyrdb"
+    }
+   ],
+   "params_schema": {
+    "params": {
+     "gds": {
+      "type": "string",
+      "pattern": "^([A-Za-z0-9_][A-Za-z0-9_-]*/){0,5}[A-Za-z0-9_][A-Za-z0-9_.-]*\\.(gds|oas|GDS|OAS)$",
+      "maxLength": 64,
+      "flag": "--gds",
+      "label": "Layout file",
+      "description": "EBeam layout in the run directory (GDS / OAS, path relative to the run directory); it must be drawn with the SiEPIC EBeam component library. Layouts with DFT labels are not supported."
+     },
+     "chip": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+      "maxLength": 32,
+      "flag": "--chip",
+      "label": "Chip",
+      "description": "Chip name in chips.json; by default the only chip whose process is siepic-ebeam. If the chip's process is not siepic-ebeam, this stage refuses to run and says why."
+     },
+     "cell": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_$.-]{1,64}$",
+      "maxLength": 64,
+      "flag": "--cell",
+      "label": "Top cell",
+      "description": "Name of the cell to check when the layout has several top cells; leave empty when there is only one."
+     }
+    },
+    "required": [
+     "gds"
+    ]
+   }
+  },
+  {
+   "id": "siepic_netlist",
+   "domain": "photonic",
+   "label": "SiEPIC EBeam layout to optical netlist extraction (SPICE + components / nets / waveguide lengths)",
+   "command": "tools.sock siepic_netlist {run}",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "pdk": [
+    "siepic-ebeam"
+   ],
+   "inputs": [
+    {
+     "kind": "siepic_layout",
+     "need": "required",
+     "param": "gds"
+    }
+   ],
+   "outputs": [
+    {
+     "kind": "siepic_netlist",
+     "file": "netlist.spi"
+    },
+    {
+     "kind": "siepic_netlist",
+     "file": "netlist.json"
+    }
+   ],
+   "params_schema": {
+    "params": {
+     "gds": {
+      "type": "string",
+      "pattern": "^([A-Za-z0-9_][A-Za-z0-9_-]*/){0,5}[A-Za-z0-9_][A-Za-z0-9_.-]*\\.(gds|oas|GDS|OAS)$",
+      "maxLength": 64,
+      "flag": "--gds",
+      "label": "Layout file",
+      "description": "EBeam layout in the run directory (GDS / OAS, path relative to the run directory); it must be drawn with the SiEPIC EBeam component library. Layouts with DFT labels are not supported."
+     },
+     "chip": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+      "maxLength": 32,
+      "flag": "--chip",
+      "label": "Chip",
+      "description": "Chip name in chips.json; by default the only chip whose process is siepic-ebeam. If the chip's process is not siepic-ebeam, this stage refuses to run and says why."
+     },
+     "cell": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_$.-]{1,64}$",
+      "maxLength": 64,
+      "flag": "--cell",
+      "label": "Top cell",
+      "description": "Name of the cell to check when the layout has several top cells; leave empty when there is only one."
+     },
+     "opt_in": {
+      "type": "string",
+      "pattern": "^opt_in[A-Za-z0-9_.-]{0,48}$",
+      "maxLength": 60,
+      "flag": "--opt-in",
+      "label": "opt_in label",
+      "description": "Which opt_in label to use (the full label text) when the layout has several; leave empty when there is only one."
+     }
+    },
+    "required": [
+     "gds"
+    ]
+   }
+  },
+  {
+   "id": "siepic_sim",
+   "domain": "photonic",
+   "label": "SiEPIC EBeam circuit simulation (opics, EBeam compact model data; S-parameters)",
+   "command": "tools.sock siepic_sim {run}",
+   "requires": [],
+   "after": [
+    "siepic_netlist"
+   ],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "pdk": [
+    "siepic-ebeam"
+   ],
+   "inputs": [
+    {
+     "kind": "siepic_netlist",
+     "need": "required",
+     "param": "netlist"
+    }
+   ],
+   "outputs": [
+    {
+     "kind": "siepic_sparams",
+     "file": "sparams.json"
+    },
+    {
+     "kind": "siepic_sparams",
+     "file": "sparams.npz"
+    }
+   ],
+   "params_schema": {
+    "params": {
+     "netlist": {
+      "type": "string",
+      "pattern": "^([A-Za-z0-9_][A-Za-z0-9_-]*/){0,5}[A-Za-z0-9_][A-Za-z0-9_.-]*\\.spi$",
+      "maxLength": 64,
+      "flag": "--netlist",
+      "label": "Netlist",
+      "description": "The .spi netlist in the run directory (relative to the run directory); by default the output of siepic_netlist in the same run. Rejected if it contains devices outside the EBeam process."
+     },
+     "chip": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$",
+      "maxLength": 32,
+      "flag": "--chip",
+      "label": "Chip",
+      "description": "Chip name in chips.json; by default the only chip whose process is siepic-ebeam. If the chip's process is not siepic-ebeam, this stage refuses to run and says why."
+     },
+     "lambda_min_nm": {
+      "type": "number",
+      "minimum": 1200,
+      "maximum": 1700,
+      "flag": "--lambda-min-nm",
+      "label": "Start wavelength",
+      "unit": "nm",
+      "description": "Lower bound of the simulated wavelength range; give it together with the upper bound, otherwise the sweep range written by SiEPIC in the netlist is used."
+     },
+     "lambda_max_nm": {
+      "type": "number",
+      "minimum": 1200,
+      "maximum": 1700,
+      "flag": "--lambda-max-nm",
+      "label": "Stop wavelength",
+      "unit": "nm",
+      "description": "Upper bound of the simulated wavelength range; give it together with the lower bound."
+     },
+     "n_points": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 20001,
+      "flag": "--n-points",
+      "label": "Wavelength points",
+      "description": "Number of sample points when a wavelength range is given, default 2000."
+     },
+     "lut_exact": {
+      "type": "boolean",
+      "flag": "--lut-exact",
+      "label": "Exact half-ring coupler lookup",
+      "description": "When checked, the half-ring coupler is looked up exactly at the EBeam compact model data point matching the ring radius and coupling gap in the layout, and is rejected if there is no such data point (no interpolation). Unchecked by default: SiEPIC's lookup is kept, which always takes the last entry in the table, so the result does not depend on the ring radius or coupling gap."
+     }
+    }
+   }
+  },
+  {
+   "id": "pds_build",
+   "domain": "photonic",
+   "label": "Parametric device layout (LightningPDS command line): produces GDS + LYP + port / outline description from a task file using gdsfactory generic-process templates",
+   "command": "tools.sock pds_build {run}",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json",
+    "gds"
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "kind": "pds_layout",
+     "file": "layout.gds"
+    },
+    {
+     "kind": "pds_layout",
+     "file": "layout.lyp"
+    },
+    {
+     "kind": "pds_result",
+     "file": "layout.json"
+    },
+    {
+     "kind": "pds_result",
+     "file": "result.json"
+    }
+   ],
+   "params_schema": {
+    "params": {
+     "task": {
+      "type": "object",
+      "flag": "--task",
+      "as": "json_file",
+      "label": "Layout task",
+      "description": "One parametric layout task: device name device, method method (only parametric in this version), gdsfactory component template name template and parameters params (only the listed common parameters, in µm / degrees; parameters not given take the template defaults). The adjoint / surrogate / cloud / MCP methods are unavailable, and the stage reports them as not implemented with exit code 3.",
+      "properties": {
+       "device": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+        "maxLength": 64,
+        "label": "Device name",
+        "description": "Device name, used as the identifier in the result; must start with a letter."
+       },
+       "method": {
+        "type": "string",
+        "enum": [
+         "parametric",
+         "adjoint",
+         "surrogate",
+         "circuit"
+        ],
+        "label": "Method",
+        "description": "parametric = gdsfactory parametric template; the other methods are not implemented in this version and the stage exits with code 3."
+       },
+       "template": {
+        "type": "string",
+        "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$",
+        "maxLength": 64,
+        "label": "Component template",
+        "description": "Component name in the gdsfactory generic process, e.g. ring_single, straight, bend_euler, coupler, mmi1x2, taper."
+       },
+       "params": {
+        "type": "object",
+        "label": "Template parameters",
+        "description": "Common template parameters; parameters not listed here are not exposed and take the template defaults.",
+        "properties": {
+         "radius": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1000,
+          "label": "Radius",
+          "description": "Bend / ring radius, in µm."
+         },
+         "gap": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 10,
+          "label": "Gap",
+          "description": "Coupling gap, in µm."
+         },
+         "length": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000,
+          "label": "Length",
+          "description": "Length of the straight waveguide / coupling region / taper, in µm."
+         },
+         "length_x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000,
+          "label": "Horizontal straight length",
+          "description": "Length of the horizontal straight section of the ring resonator, in µm."
+         },
+         "length_y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100000,
+          "label": "Vertical straight length",
+          "description": "Length of the vertical straight section of the ring resonator, in µm."
+         },
+         "width": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 50,
+          "label": "Line width",
+          "description": "Waveguide width (when the template has this parameter), in µm."
+         },
+         "angle": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 360,
+          "label": "Bend angle",
+          "description": "Central angle of the bend, in degrees."
+         },
+         "length_mmi": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 1000,
+          "label": "MMI length",
+          "description": "Length of the multimode interference region, in µm."
+         },
+         "width_mmi": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 100,
+          "label": "MMI width",
+          "description": "Width of the multimode interference region, in µm."
+         },
+         "gap_mmi": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 50,
+          "label": "MMI port spacing",
+          "description": "Gap between the output ports of the multimode interference region, in µm."
+         }
+        }
+       }
+      }
+     }
+    },
+    "required": [
+     "task"
+    ]
+   }
+  },
+  {
+   "id": "sequencer",
+   "domain": "photonic",
+   "label": "Staggered sequencer (examples/sequencer): runs the whole chain dse → config → sim → rtl → export → report (optionally synth) in one go, and gives the RTL, cycle model and constraint verdict for N channels enabled one after another every D ticks",
+   "command": "tools.sock sequencer {run}",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "kind": "sequencer_report",
+     "file": "report/report.json"
+    },
+    {
+     "kind": "sequencer_core",
+     "file": "export/core.sv"
+    },
+    {
+     "kind": "sequencer_core",
+     "file": "export/cfg.json"
+    },
+    {
+     "kind": "rtl_source",
+     "file": "export/core.sv"
+    },
+    {
+     "kind": "rtl_source",
+     "file": "export/cfg.json"
+    },
+    {
+     "kind": "sequencer_wave",
+     "file": "rtl/stagger_seq.vcd"
+    },
+    {
+     "kind": "sequencer_check",
+     "file": "sim/sim.json"
+    },
+    {
+     "kind": "sequencer_check",
+     "file": "rtl/rtl.json"
+    },
+    {
+     "kind": "sequencer_check",
+     "file": "synth/synth.json"
+    }
+   ],
+   "params_schema": {
+    "params": {
+     "channels": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16,
+      "flag": "--channels",
+      "label": "Channels",
+      "description": "Number of enabled channels N, 1 to 16, default 4. A run directory belongs to a single channel count."
+     },
+     "stagger_ticks": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 4,
+      "flag": "--stagger-ticks",
+      "label": "Stagger ticks",
+      "description": "Interval between enabling adjacent channels, 1 tick = 1 µs; only 1, 2 or 4 are allowed (3 is rejected). By default the value chosen by the dse step under the timing constraints."
+     },
+     "synth": {
+      "type": "boolean",
+      "flag": "--synth",
+      "label": "Gate-level synthesis",
+      "description": "When checked, a generic yosys gate-level synthesis is added on top of the six steps (area and logic depth go into the report and do not affect constraints_met); needs yosys or yowasp-yosys, and exits with code 2 when neither is available. Unchecked by default."
+     }
+    }
+   }
+  },
+  {
+   "id": "amplifier",
+   "domain": "photonic",
+   "label": "Single-stage common-source amplifier (examples/amplifier): NMOS + resistor load + resistor-divider bias + load capacitor, using the ngspice built-in level-1 model (no PDK needed); batch simulation gives DC gain, -3 dB bandwidth, unity-gain frequency and static power, and the result is judged against the user's target gain / bandwidth",
+   "command": "tools.sock amplifier {run}",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "kind": "amplifier_report",
+     "file": "report.json"
+    },
+    {
+     "kind": "amplifier_netlist",
+     "file": "amp.cir"
+    },
+    {
+     "kind": "amplifier_sim",
+     "file": "sim.log"
+    },
+    {
+     "kind": "amplifier_sim",
+     "file": "ac.dat"
+    }
+   ],
+   "params_schema": {
+    "params": {
+     "supply_v": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5,
+      "flag": "--supply-v",
+      "label": "Supply voltage",
+      "unit": "V",
+      "description": "Supply voltage VDD, 1 to 5 V, default 1.8."
+     },
+     "vbias_v": {
+      "type": "number",
+      "minimum": 0.2,
+      "maximum": 5,
+      "flag": "--vbias-v",
+      "label": "Gate bias voltage",
+      "unit": "V",
+      "description": "Gate DC level set by the R1 / R2 resistor divider; it must not exceed the supply voltage, default 0.8 (model threshold 0.5 V, overdrive 0.3 V). Too high a bias drives the transistor into the linear region and too low cuts it off; the report states the operating region."
+     },
+     "w_um": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 1000,
+      "flag": "--w-um",
+      "label": "Transistor width W",
+      "unit": "µm",
+      "description": "NMOS channel width, default 10."
+     },
+     "l_um": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 20,
+      "flag": "--l-um",
+      "label": "Transistor length L",
+      "unit": "µm",
+      "description": "NMOS channel length, default 1."
+     },
+     "rload_kohm": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 1000,
+      "flag": "--rload-kohm",
+      "label": "Load resistor",
+      "unit": "kΩ",
+      "description": "Drain load resistor, default 10."
+     },
+     "cload_pf": {
+      "type": "number",
+      "minimum": 0.01,
+      "maximum": 1000,
+      "flag": "--cload-pf",
+      "label": "Load capacitor",
+      "unit": "pF",
+      "description": "Output load capacitor to ground, default 1."
+     },
+     "target_gain_db": {
+      "type": "number",
+      "minimum": -40,
+      "maximum": 80,
+      "flag": "--target-gain-db",
+      "label": "Target DC gain",
+      "unit": "dB",
+      "description": "Minimum DC (low-frequency) gain given by the user; the item passes if the measured gain is not lower. If left empty the gain is not judged. Do not make this number up for the user."
+     },
+     "target_bw_mhz": {
+      "type": "number",
+      "minimum": 0.001,
+      "maximum": 100000,
+      "flag": "--target-bw-mhz",
+      "label": "Target -3 dB bandwidth",
+      "unit": "MHz",
+      "description": "Minimum -3 dB bandwidth given by the user; the item passes if the measured bandwidth is not lower. If left empty the bandwidth is not judged. Do not make this number up for the user."
+     }
+    }
+   }
+  }
+ ]
+}

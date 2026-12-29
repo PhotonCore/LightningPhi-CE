@@ -1,0 +1,433 @@
+{
+ "schema": 1,
+ "envs": {
+  "local": {
+   "label": "Lightweight, runs in place",
+   "backend": false,
+   "approval": false,
+   "image_role": "agent",
+   "description": "Small pure-Python stages: run in place in the caller's own execution environment (agent image / python inside the tool image), without going through the execution backend and without approval."
+  },
+  "container": {
+   "label": "Runs inside a tool image",
+   "backend": true,
+   "approval": false,
+   "image_role": "tool",
+   "description": "Stages that need a particular tool image (U): executed inside that U; the location is set by the execution backend settings (local U or remote cluster; a missing configuration or an unreachable backend is an error, with no fallback). No approval needed."
+  },
+  "slurm": {
+   "label": "Heavy job, queued",
+   "backend": true,
+   "approval": true,
+   "image_role": "tool",
+   "description": "Long-running or resource-hungry stages: like container, executed inside the tool image U according to the execution backend settings; the local backend queues by quota, the remote backend goes through sbatch; every launch needs human approval. The name is a historical leftover (it originally meant a remote cluster only); renaming it has to be done together with the UI, and the value itself no longer implies a location."
+  }
+ },
+ "artifacts": {
+  "rtl_source": {
+   "label": "Synthesizable top-level RTL plus its cfg.json (core.sv + cfg.json with the top module name; produced by export and by sequencer, read by pnr)",
+   "origin": "stage"
+  },
+  "pnr_result": {
+   "label": "Physical implementation result (pnr.json: DRC iterations, setup slack, area, power, stage wall-clock, pinned PDK / ORFS image; final netlist, SDC, SPEF, ODB, DEF and reports; produced by pnr)",
+   "origin": "stage"
+  },
+  "sta_result": {
+   "label": "Static timing result (sta.json: setup / hold WNS, TNS, per-clock worst slack, fmax, the worst paths stage by stage with instance names and, when placed, coordinates; status \"unavailable\" with a reason when STA could not run; plus the OpenSTA text report)",
+   "origin": "stage"
+  },
+  "layout_gds": {
+   "label": "本次 run 的器件版图（GDS，环调制器 / 环滤波器；pic_layout 产出）",
+   "origin": "stage"
+  },
+  "siepic_layout": {
+   "label": "EBeam layout (GDS / OAS, drawn with the SiEPIC EBeam component library; supplied by the user, or the example ring layout ring.gds produced by example_ring)",
+   "origin": "user"
+  },
+  "siepic_drc": {
+   "label": "EBeam layout rule check result (drc.json summary + drc.lyrdb marker database; produced by siepic_drc)",
+   "origin": "stage"
+  },
+  "siepic_verify": {
+   "label": "EBeam layout verification result (verify.json + verify.lyrdb; produced by siepic_verify)",
+   "origin": "stage"
+  },
+  "siepic_netlist": {
+   "label": "EBeam optical netlist (netlist.spi + netlist.json: components, nets, waveguide lengths; produced by siepic_netlist)",
+   "origin": "stage"
+  },
+  "siepic_sparams": {
+   "label": "EBeam circuit S-parameters (sparams.json, fixed interface; produced by siepic_sim)",
+   "origin": "stage"
+  },
+  "pds_layout": {
+   "label": "Parametric device layout (layout.gds + layout.lyp; produced by pds_build)",
+   "origin": "stage"
+  },
+  "pds_result": {
+   "label": "Build result of the parametric layout (layout.json build record, result.json status and paths; produced by pds_build)",
+   "origin": "stage"
+  },
+  "sequencer_report": {
+   "label": "Constraint verdict report of the sequencer (report/report.json: constraints_met, timing, simulation / cross-check conclusions, plus area and logic depth when synth is on; produced by sequencer)",
+   "origin": "stage"
+  },
+  "sequencer_core": {
+   "label": "Synthesizable SystemVerilog of the sequencer (export/core.sv + cfg.json, top module stagger_seq_cfg; produced by sequencer)",
+   "origin": "stage"
+  },
+  "sequencer_wave": {
+   "label": "RTL waveform of the sequencer's directed power-up / power-down (rtl/stagger_seq.vcd; produced by sequencer)",
+   "origin": "stage"
+  },
+  "sequencer_check": {
+   "label": "Cross-check result between the sequencer's cycle model and its RTL (sim/sim.json, rtl/rtl.json, plus synth/synth.json when synth is on; produced by sequencer)",
+   "origin": "stage"
+  },
+  "amplifier_report": {
+   "label": "Verdict report of the analog amplifier (report.json: metrics, operating point, hand-calculation cross-check, verdict against the targets and margins; produced by amplifier)",
+   "origin": "stage"
+  },
+  "amplifier_netlist": {
+   "label": "SPICE netlist of the analog amplifier (amp.cir; produced by amplifier)",
+   "origin": "stage"
+  },
+  "amplifier_sim": {
+   "label": "Raw ngspice output of the analog amplifier (sim.log log, ac.dat AC sweep data; produced by amplifier)",
+   "origin": "stage"
+  }
+ },
+ "stages": [
+  {
+   "id": "pnr",
+   "domain": "digital",
+   "label": "Physical implementation (ORFS: synthesis, floorplan, place, CTS, route, finish) from RTL to a final GDS with layer properties; reports DRC iterations, setup slack, area and power, and does not change any constraint verdict",
+   "requires": [],
+   "after": [
+    "sequencer"
+   ],
+   "env": "slurm",
+   "needs_design": false,
+   "produces": [
+    "json",
+    "gds"
+   ],
+   "inputs": [
+    {
+     "kind": "rtl_source",
+     "need": "required"
+    }
+   ],
+   "outputs": [
+    {
+     "kind": "layout_gds",
+     "file": "6_final.gds"
+    },
+    {
+     "kind": "pnr_result",
+     "file": "pnr.json"
+    },
+    {
+     "kind": "pnr_result",
+     "file": "6_final.odb"
+    },
+    {
+     "kind": "pnr_result",
+     "file": "6_final.def"
+    },
+    {
+     "kind": "pnr_result",
+     "file": "6_final.v"
+    },
+    {
+     "kind": "pnr_result",
+     "file": "6_final.sdc"
+    },
+    {
+     "kind": "pnr_result",
+     "file": "6_final.spef"
+    },
+    {
+     "kind": "pnr_result",
+     "file": "reports/6_finish.rpt"
+    },
+    {
+     "kind": "sta_result",
+     "file": "sta.json"
+    },
+    {
+     "kind": "sta_result",
+     "file": "reports/6_sta.rpt"
+    }
+   ],
+   "command": "x {run}"
+  },
+  {
+   "id": "example_ring",
+   "domain": "photonic",
+   "label": "EBeam single-ring resonator example layout generation (SiEPIC EBeam component library, double-bus ring: 2 half-ring couplers, 4 grating couplers, 4 waveguide segments, 1 opt_in label): produces ring.gds from the ring radius r and coupling gap g, which can be used directly as the layout input of siepic_drc / siepic_verify / siepic_netlist",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "gds"
+   ],
+   "pdk": [
+    "siepic-ebeam"
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "kind": "siepic_layout",
+     "file": "ring.gds"
+    }
+   ],
+   "command": "x {run}"
+  },
+  {
+   "id": "siepic_drc",
+   "domain": "photonic",
+   "label": "SiEPIC EBeam layout rule check (a DRC rule subset, self-check, not foundry sign-off)",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "pdk": [
+    "siepic-ebeam"
+   ],
+   "inputs": [
+    {
+     "kind": "siepic_layout",
+     "need": "required",
+     "param": "gds"
+    }
+   ],
+   "outputs": [
+    {
+     "kind": "siepic_drc",
+     "file": "drc.json"
+    },
+    {
+     "kind": "siepic_drc",
+     "file": "drc.lyrdb"
+    }
+   ],
+   "command": "x {run}"
+  },
+  {
+   "id": "siepic_verify",
+   "domain": "photonic",
+   "label": "SiEPIC EBeam layout verification (missing connections, waveguide mismatches, bend point counts, component recognition)",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "pdk": [
+    "siepic-ebeam"
+   ],
+   "inputs": [
+    {
+     "kind": "siepic_layout",
+     "need": "required",
+     "param": "gds"
+    }
+   ],
+   "outputs": [
+    {
+     "kind": "siepic_verify",
+     "file": "verify.json"
+    },
+    {
+     "kind": "siepic_verify",
+     "file": "verify.lyrdb"
+    }
+   ],
+   "command": "x {run}"
+  },
+  {
+   "id": "siepic_netlist",
+   "domain": "photonic",
+   "label": "SiEPIC EBeam layout to optical netlist extraction (SPICE + components / nets / waveguide lengths)",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "pdk": [
+    "siepic-ebeam"
+   ],
+   "inputs": [
+    {
+     "kind": "siepic_layout",
+     "need": "required",
+     "param": "gds"
+    }
+   ],
+   "outputs": [
+    {
+     "kind": "siepic_netlist",
+     "file": "netlist.spi"
+    },
+    {
+     "kind": "siepic_netlist",
+     "file": "netlist.json"
+    }
+   ],
+   "command": "x {run}"
+  },
+  {
+   "id": "siepic_sim",
+   "domain": "photonic",
+   "label": "SiEPIC EBeam circuit simulation (opics, EBeam compact model data; S-parameters)",
+   "requires": [],
+   "after": [
+    "siepic_netlist"
+   ],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "pdk": [
+    "siepic-ebeam"
+   ],
+   "inputs": [
+    {
+     "kind": "siepic_netlist",
+     "need": "required",
+     "param": "netlist"
+    }
+   ],
+   "outputs": [
+    {
+     "kind": "siepic_sparams",
+     "file": "sparams.json"
+    },
+    {
+     "kind": "siepic_sparams",
+     "file": "sparams.npz"
+    }
+   ],
+   "command": "x {run}"
+  },
+  {
+   "id": "pds_build",
+   "domain": "photonic",
+   "label": "Parametric device layout (LightningPDS command line): produces GDS + LYP + port / outline description from a task file using gdsfactory generic-process templates",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json",
+    "gds"
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "kind": "pds_layout",
+     "file": "layout.gds"
+    },
+    {
+     "kind": "pds_layout",
+     "file": "layout.lyp"
+    },
+    {
+     "kind": "pds_result",
+     "file": "layout.json"
+    },
+    {
+     "kind": "pds_result",
+     "file": "result.json"
+    }
+   ],
+   "command": "x {run}"
+  },
+  {
+   "id": "sequencer",
+   "domain": "photonic",
+   "label": "Staggered sequencer (examples/sequencer): runs the whole chain dse → config → sim → rtl → export → report (optionally synth) in one go, and gives the RTL, cycle model and constraint verdict for N channels enabled one after another every D ticks",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "kind": "sequencer_report",
+     "file": "report/report.json"
+    },
+    {
+     "kind": "sequencer_core",
+     "file": "export/core.sv"
+    },
+    {
+     "kind": "sequencer_core",
+     "file": "export/cfg.json"
+    },
+    {
+     "kind": "rtl_source",
+     "file": "export/core.sv"
+    },
+    {
+     "kind": "rtl_source",
+     "file": "export/cfg.json"
+    },
+    {
+     "kind": "sequencer_wave",
+     "file": "rtl/stagger_seq.vcd"
+    },
+    {
+     "kind": "sequencer_check",
+     "file": "sim/sim.json"
+    },
+    {
+     "kind": "sequencer_check",
+     "file": "rtl/rtl.json"
+    },
+    {
+     "kind": "sequencer_check",
+     "file": "synth/synth.json"
+    }
+   ],
+   "command": "x {run}"
+  },
+  {
+   "id": "amplifier",
+   "domain": "photonic",
+   "label": "Single-stage common-source amplifier (examples/amplifier): NMOS + resistor load + resistor-divider bias + load capacitor, using the ngspice built-in level-1 model (no PDK needed); batch simulation gives DC gain, -3 dB bandwidth, unity-gain frequency and static power, and the result is judged against the user's target gain / bandwidth",
+   "requires": [],
+   "env": "container",
+   "needs_design": false,
+   "produces": [
+    "json"
+   ],
+   "inputs": [],
+   "outputs": [
+    {
+     "kind": "amplifier_report",
+     "file": "report.json"
+    },
+    {
+     "kind": "amplifier_netlist",
+     "file": "amp.cir"
+    },
+    {
+     "kind": "amplifier_sim",
+     "file": "sim.log"
+    },
+    {
+     "kind": "amplifier_sim",
+     "file": "ac.dat"
+    }
+   ],
+   "command": "x {run}"
+  }
+ ]
+}

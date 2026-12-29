@@ -1,0 +1,29 @@
+{
+ "schema": 1,
+ "note": "Single source of the server-side scripts that are installed into <workdir>/bin/ of an execution target. Paths are relative to the repository root; the file names must be unique.",
+ "scopes": {
+  "ce": {
+   "files": [
+    "scripts/common/slurm/accel-slurm-lib.sh",
+    "scripts/common/slurm/epda-job-run.sh",
+    "scripts/common/diskspace.py",
+    "scripts/common/sandbox/hardening.py",
+    "scripts/common/sandbox/hardening_profile.json"
+   ]
+  }
+ },
+ "selfcheck": {
+  "note": "epda-remote check starts one container on the target through epda-job-run.sh with the entrypoint replaced by sh -c and checks that it runs, is not root and has a read-only root file system. The image needs /bin/sh.",
+  "entrypoint": [
+   "sh",
+   "-c"
+  ],
+  "argv": [
+   "echo epda-selfcheck-ok; [ \"$(id -u)\" != 0 ] || { echo ROOT; exit 3; }; if touch /epda-selfcheck-rw 2>/dev/null; then echo ROOTFS-WRITABLE; exit 4; fi"
+  ],
+  "expect": "epda-selfcheck-ok",
+  "time": "00:05:00",
+  "cpus": 1,
+  "mem": "1G"
+ }
+}

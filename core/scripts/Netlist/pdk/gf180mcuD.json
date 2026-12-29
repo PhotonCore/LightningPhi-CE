@@ -1,0 +1,71 @@
+{
+ "name": "gf180mcuD",
+ "title": "GlobalFoundries gf180mcuD (180 nm, 5V standard cells, 9-track)",
+ "restriction": null,
+ "data_status": null,
+ "pnr_only": true,
+ "pnr_only_note": "Only the pnr stage (ORFS) uses this description. Synthesis / STA / power flows (liberty, FF constants, SDC numbers) are not calibrated for it, so pdk.py names() does not list it; pnr_names() does.",
+ "orfs": {
+  "note": "The pinned ORFS image ships the platform directory flow/platforms/gf180 (lef, lib, gds/7t, gds/9t, KLayout); nothing is generated. Tie / fill / endcap cells and the PDN come from the platform config.mk.",
+  "builtin_platform": true,
+  "platform": "gf180",
+  "platform_dir": "/OpenROAD-flow-scripts/flow/platforms/gf180",
+  "make_vars": {
+   "TRACK_OPTION": "9t",
+   "METAL_OPTION": "5LM_1TM"
+  },
+  "track_choice": "9t. It is the ORFS platform default (TRACK_OPTION ?= 9t), the PDN strategy file (pdn_grid_strategy_9t_6M.cfg) and the site GF018hv5v_green_sc9 are exercised by the ORFS gf180 regression designs with it, and the 9-track cells have the stronger drive. 7t (gds/7t, site GF018hv5v_mcu_sc7) is available in the same platform and is smaller; it is selected by changing make_vars.TRACK_OPTION here, not per job.",
+  "pdk_open_id": "gf180mcuD",
+  "lyp": {
+   "pdk_rel": "libs.tech/klayout/tech/gf180mcu.lyp",
+   "platform_file": "/OpenROAD-flow-scripts/flow/platforms/gf180/KLayout/gf180mcu.lyp",
+   "note": "Preferred: the file from the PDK body (<PDK_ROOT>/gf180mcuD, tree_digest checked against pdk_open.py). Without the PDK body the ORFS platform's own KLayout/gf180mcu.lyp is used and pnr.json says so (lyp.source)."
+  }
+ },
+ "openroad": {
+  "platform_tcl": "gf180mcuD.tcl",
+  "set_dont_use": false,
+  "tech_lef": null,
+  "sc_lef": null
+ },
+ "sta": {
+  "note": "gf180 平台带 BC / TC / WC 三套（ff_n40C_5v50 / tt_025C_5v00 / ss_125C_4v50）。ff = 平台 CORNER=BC 原样；tt = 同一套 BC 物理侧（RCX 规则、via 电阻）+ TC 的 liberty / 温度 / 电压（`make_args` 以 make 命令行变量给；CORNER=TC 在固定镜像里最终报告的 IR 分析会因 via 电阻为 0 失败，见 tt 的 physical_note）。`make print-LIB_FILES` 取到的就是所选角的 liberty，签核 STA 同用。ss（WC）平台有但不开放。缺省 tt（2026-12-29 定，ff 是 −40 °C / 5.5 V，时序偏乐观）。",
+  "corners": {
+   "tt": {
+    "temp_c": 25,
+    "vdd": 5.0,
+    "liberty": "flow",
+    "orfs_corner": "BC",
+    "liberty_name": "gf180mcu_fd_sc_mcu9t5v0__tt_025C_5v00.lib.gz",
+    "make_args": {
+     "LIB_FILES": "$(TC_LIB_FILES) $(ADDITIONAL_LIBS)",
+     "TEMPERATURE": "$(TC_TEMPERATURE)",
+     "VOLTAGE": "$(TC_VOLTAGE)"
+    },
+    "physical_note": "Cells (liberty), temperature and supply are the platform's TC set (tt_025C_5v00, 25 C, 5.0 V), given to make on the command line. The flow's physical side stays the platform's BC set (CORNER=BC: RCX rules _bst, via resistance in setRC.tcl): with CORNER=TC the pinned image's final report fails in PSM (PSM-0021, Via1..Via4 get zero resistance because setRC.tcl only sets via resistance for BC / WC; checked 2026-12-29). So tt timing = tt cells + best-case wire RC."
+   },
+   "ff": {
+    "temp_c": -40,
+    "vdd": 5.5,
+    "liberty": "flow",
+    "orfs_corner": "BC",
+    "rcx_rc_corner": "FuncRCmin",
+    "liberty_name": "gf180mcu_fd_sc_mcu9t5v0__ff_n40C_5v50.lib.gz"
+   }
+  },
+  "liberty_source": {
+   "origin": "google/globalfoundries-pdk-libs-gf180mcu_fd_sc_mcu9t5v0 (GitHub, GlobalFoundries PDK Authors), as shipped in the pinned ORFS image flow/platforms/gf180/lib/",
+   "license": "Apache-2.0 (GitHub license API on the origin repo; the .lib header carries the same Apache-2.0 notice)",
+   "origin_commit": "3781fd2951da6e3dc4600e52d997398a9463caeb (2022-12-05, main head when checked 2026-12-29)",
+   "image_sha256_gz": {
+    "gf180mcu_fd_sc_mcu9t5v0__tt_025C_5v00.lib.gz": "75de8f18d2ecc8564a8ff73e48f1507cb184fd0915ba15f4ff72785cbeb243d2",
+    "gf180mcu_fd_sc_mcu9t5v0__ff_n40C_5v50.lib.gz": "940599dcc80b891142af0f3c277f1085fc034df77aa45936dfa2012427c67455"
+   },
+   "image_sha256_uncompressed": {
+    "gf180mcu_fd_sc_mcu9t5v0__tt_025C_5v00.lib": "33e5b0007973f221c1719d13fab76b82883811b32ec99c03f3a5679aa1fe5611",
+    "gf180mcu_fd_sc_mcu9t5v0__ff_n40C_5v50.lib": "3260894cd5054c88ab018324387c9e7fd6c6197986480324175c14c39b09c7ab"
+   },
+   "not_verified": "the upstream repository's liberty/ files are generated stubs (≈5 KB, no LFS media), so the image's library content could not be compared byte for byte with upstream; the digests above pin what the flow actually reads. The PDK data itself is not part of any export tree."
+  }
+ }
+}

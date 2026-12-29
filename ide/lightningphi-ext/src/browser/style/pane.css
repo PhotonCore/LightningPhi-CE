@@ -1,0 +1,313 @@
+/*
+ * 左侧各视图共用的面板样式（browser/pane/pane.tsx），对齐 Theia / VS Code 原生侧栏：
+ * 分区标题用 sideBarSectionHeader 的颜色，列表行 22px、悬停 / 选中用 list 的颜色，tab 用 panelTitle 的颜色。
+ */
+
+.lf-pane {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    container-type: inline-size;
+    color: var(--theia-sideBar-foreground, var(--theia-foreground));
+    font-size: var(--theia-ui-font-size1);
+}
+.lf-pane-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-bottom: 8px; }
+.lf-pane-footer {
+    flex: none;
+    border-top: 1px solid var(--theia-sideBarSectionHeader-border, var(--theia-panel-border));
+    padding: 8px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--theia-sideBar-background);
+}
+.lf-pane .lf-grow { flex: 1; }
+
+/* ---- tabs ---- */
+.lf-pane-tabs {
+    display: flex;
+    gap: 16px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--theia-sideBarSectionHeader-border, var(--theia-panel-border));
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--theia-sideBar-background);
+}
+.lf-pane-tab {
+    background: none;
+    border: none;
+    border-bottom: 1px solid transparent;
+    margin-bottom: -1px;
+    padding: 6px 0 5px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--theia-panelTitle-inactiveForeground, var(--theia-descriptionForeground));
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.lf-pane-tab:hover { color: var(--theia-panelTitle-activeForeground, var(--theia-foreground)); }
+.lf-pane-tab.lf-active {
+    color: var(--theia-panelTitle-activeForeground, var(--theia-foreground));
+    border-bottom-color: var(--theia-panelTitle-activeBorder, var(--theia-focusBorder));
+}
+.lf-pane-tab:focus-visible { outline: 1px solid var(--theia-focusBorder); outline-offset: -1px; }
+
+/* ---- badge / status ---- */
+.lf-pane-badge {
+    font-size: 10px;
+    line-height: 16px;
+    min-width: 16px;
+    padding: 0 5px;
+    border-radius: 8px;
+    text-align: center;
+    background: var(--theia-badge-background);
+    color: var(--theia-badge-foreground);
+}
+.lf-pane-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px 4px;
+    color: var(--theia-descriptionForeground);
+    font-size: 11px;
+    min-width: 0;
+}
+.lf-pane-status-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-pane-status .lf-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--theia-descriptionForeground); }
+.lf-pane-status.lf-ok .lf-dot { background: var(--theia-testing-iconPassed, #73c991); }
+.lf-pane-status.lf-error .lf-dot { background: var(--theia-testing-iconFailed, #f14c4c); }
+.lf-pane-status.lf-error { color: var(--theia-errorForeground); }
+.lf-pane-status .codicon { font-size: 12px; }
+
+/* ---- 分区（VS Code 的 pane header） ---- */
+.lf-pane-section + .lf-pane-section { border-top: 1px solid var(--theia-sideBarSectionHeader-border, transparent); }
+.lf-pane-section-head {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 22px;
+    padding: 0 8px 0 2px;
+    cursor: pointer;
+    user-select: none;
+    background: var(--theia-sideBarSectionHeader-background, transparent);
+    color: var(--theia-sideBarSectionHeader-foreground, var(--theia-foreground));
+}
+.lf-pane-section-head:focus-visible { outline: 1px solid var(--theia-focusBorder); outline-offset: -1px; }
+.lf-pane-section-head .codicon-chevron-down,
+.lf-pane-section-head .codicon-chevron-right { font-size: 16px; width: 20px; text-align: center; }
+.lf-pane-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; flex: none; }
+.lf-pane-section-summary {
+    margin-left: 8px;
+    font-size: 11px;
+    color: var(--theia-descriptionForeground);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+.lf-pane-section-actions { display: flex; gap: 2px; margin-right: 4px; }
+.lf-pane-section-body { padding: 4px 0 8px; }
+/* 分区里的表单内容（下拉框、说明）左右留白和列表行对齐 */
+.lf-pane-block { padding: 2px 12px; display: flex; flex-direction: column; gap: 6px; }
+.lf-pane-block .theia-select, .lf-pane-block .theia-input { width: 100%; }
+.lf-pane-inline { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.lf-pane-inline > .theia-select { flex: 1; min-width: 0; }
+
+/* ---- 图标按钮（分区标题、行尾的小操作） ---- */
+.lf-icon-action {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--theia-icon-foreground, var(--theia-foreground));
+    flex: none;
+}
+.lf-icon-action:hover { background: var(--theia-toolbar-hoverBackground, var(--theia-list-hoverBackground)); }
+
+/* ---- 搜索框 ---- */
+.lf-search { position: relative; margin: 6px 12px; }
+.lf-search > .codicon-search {
+    position: absolute;
+    left: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--theia-descriptionForeground);
+    pointer-events: none;
+}
+.lf-search .theia-input { width: 100%; padding-left: 26px; padding-right: 24px; box-sizing: border-box; }
+.lf-search .lf-icon-action { position: absolute; right: 1px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; }
+
+/* ---- 列表行（22px，和资源管理器一样） ---- */
+.lf-row-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    /* 和资源管理器树节点一样：8px 缩进 + 16px 折叠箭头位 */
+    padding: 0 8px 0 8px;
+    min-width: 0;
+    white-space: nowrap;
+}
+.lf-row-item.lf-clickable { cursor: pointer; }
+.lf-row-item.lf-clickable:hover { background: var(--theia-list-hoverBackground); }
+/* 选中行用主题的选中色（蓝），和悬停的浅灰明显区分；和 Explorer 选中文件一个样子 */
+.lf-row-item.lf-selected, .lf-row-item.lf-selected:hover {
+    /* 有的浅色主题把选中和悬停定义成同一个灰：用焦点蓝调出选中底，文字保持正常颜色 */
+    background: color-mix(in srgb, var(--theia-focusBorder, #0090f1) 20%, var(--theia-sideBar-background, transparent));
+    box-shadow: inset 2px 0 0 var(--theia-focusBorder, #0090f1);
+}
+.lf-list[tabindex]:focus { outline: none; }
+.lf-list[tabindex]:focus-visible .lf-row-item.lf-selected { outline: 1px solid var(--theia-list-focusOutline, var(--theia-focusBorder)); outline-offset: -1px; }
+.lf-row-twistie { flex: none; width: 16px; margin-right: -4px; text-align: center; font-size: 16px; }
+.lf-row-icon { flex: none; font-size: 16px; color: var(--theia-icon-foreground, var(--theia-foreground)); opacity: .9; }
+/* 名字优先：说明先被截 */
+.lf-row-label { flex: 0 1 auto; min-width: 24px; overflow: hidden; text-overflow: ellipsis; }
+.lf-row-detail {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: .92em;
+    color: var(--theia-descriptionForeground);
+    opacity: .85;
+}
+.lf-row-meta { flex: none; margin-left: auto; font-size: 11px; color: var(--theia-descriptionForeground); font-variant-numeric: tabular-nums; }
+.lf-row-actions { display: none; flex: none; }
+.lf-row-item:hover .lf-row-actions { display: flex; }
+@container (max-width: 200px) {
+    .lf-row-meta { display: none; }
+}
+
+/* ---- 空状态 / 提示 ---- */
+.lf-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 24px 20px;
+    color: var(--theia-descriptionForeground);
+}
+.lf-empty > .codicon { font-size: 28px; opacity: .6; }
+.lf-empty-text { line-height: 1.5; }
+.lf-empty-text code { font-family: var(--theia-code-font-family); }
+.lf-pane-hint {
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+    margin: 10px 12px 4px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--theia-descriptionForeground);
+}
+.lf-pane-hint .codicon { font-size: 13px; margin-top: 1px; flex: none; }
+.lf-pane-hint code { font-family: var(--theia-code-font-family); }
+.lf-pane-error { margin: 6px 12px; color: var(--theia-errorForeground); font-size: 12px; line-height: 1.45; }
+
+/* ---- 按钮层级：底栏的主操作满宽，次要操作用 secondary ---- */
+.lf-pane .theia-button { min-width: 0; margin: 0; padding: 2px 10px; line-height: 18px; }
+.lf-pane .theia-button .codicon { font-size: 14px; vertical-align: text-bottom; margin-right: 4px; }
+.lf-pane-inline .theia-button { flex: none; }
+.lf-pane-inline .theia-button.lf-primary { flex: 1; }
+
+/* 左侧视图的外层不滚动，交给 .lf-pane-scroll（底栏固定） */
+:is(.lf-layout-files, .lf-schematic-files, .lf-simulation, .lf-architect, .lf-home-view) { overflow: hidden !important; }
+
+/* 只有图标的次要按钮（面板底栏） */
+.lf-pane .theia-button.lf-icon-btn { padding: 2px 6px; flex: none; }
+.lf-pane .theia-button.lf-icon-btn .codicon { margin-right: 0; }
+
+/* 分节里的部件占满分节的高度（否则部件随内容撑高、.lf-pane-scroll 永远不滚动，多出的内容被下一节盖住） */
+.part > .body > .lm-Widget:has(> .lf-pane) { height: 100%; }
+/* 分节放不下被压缩时，纵向滚动条一直显示（Theia 缺省只在悬停时显示滑块），一眼看出还有内容 */
+.lf-pane-scroll::-webkit-scrollbar { width: 8px; }
+.lf-pane-scroll::-webkit-scrollbar-track { background: transparent; }
+.lf-pane-scroll::-webkit-scrollbar-thumb { background: var(--theia-scrollbarSlider-background, rgba(121, 121, 121, .4)); border-radius: 4px; }
+.lf-pane-scroll::-webkit-scrollbar-thumb:hover { background: var(--theia-scrollbarSlider-hoverBackground, rgba(100, 100, 100, .7)); }
+.lf-pane-scroll { scrollbar-gutter: stable; }
+/* 单选列表的单选框：原生控件，颜色跟随主题 */
+.lf-row-radio { flex: none; margin: 0 2px 0 0; width: 14px; height: 14px; accent-color: var(--theia-focusBorder, var(--theia-button-background)); cursor: pointer; }
+/* 树的缩进参考线：子节点行在父节点折叠箭头中线上的竖线 */
+.lf-row-item.lf-row-child { position: relative; }
+.lf-row-item.lf-row-child::before, .lf-tree-guide::before {
+    content: ''; position: absolute; top: 0; bottom: 0; left: var(--lf-guide-x, 16px);
+    border-left: 1px solid var(--theia-tree-indentGuidesStroke, rgba(128, 128, 128, .4));
+    pointer-events: none;
+}
+.lf-tree-guide { position: relative; }
+
+/* 两行的列表行（ListRow stacked）：名字一行，说明在下面一行、占满整行宽 */
+.lf-row-item.lf-row-stacked { height: auto; min-height: 36px; padding-top: 3px; padding-bottom: 3px; align-items: center; }
+.lf-row-stacked .lf-row-text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; line-height: 16px; }
+.lf-row-stacked .lf-row-line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.lf-row-stacked .lf-row-detail { flex: none; font-size: 11px; }
+
+/* Layout 列表里的检查结果（DRC / LVS）：两个标记之间留点空 */
+.lf-layout-drc + .lf-layout-drc { margin-left: 6px; }
+.lf-layout-drc.lf-link { cursor: pointer; text-decoration: underline dotted; }
+.lf-layout-lvs-msg { padding-left: 36px; }
+/* pic 模板 GDS 的 ring_flow 内置检查说明与明细 */
+.lf-layout-ringflow-note, .lf-layout-ringflow-item { padding-left: 36px; }
+
+/* Layout 的 Library：选 gdsfactory 通用 PDK 还是某个 PDK 自带的 PCell */
+.lf-layout-lib-source { padding: 4px 12px 2px 20px; }
+.lf-layout-lib-source select { width: 100%; }
+
+/* 设置界面里的模型端点编辑器（lightningflow.ai.endpoints） */
+.lf-ai-endpoints { display: flex; flex-direction: column; gap: 8px; max-width: 640px; }
+.lf-ai-endpoint { border: 1px solid var(--theia-widget-border, var(--theia-panel-border)); border-radius: 4px; padding: 6px 10px 8px; display: flex; flex-direction: column; gap: 4px; }
+.lf-ai-endpoint-head { display: flex; align-items: center; justify-content: space-between; }
+.lf-ai-endpoint-remove, .lf-ai-endpoint-eye { cursor: pointer; opacity: 0.7; }
+.lf-ai-endpoint-remove:hover, .lf-ai-endpoint-eye:hover { opacity: 1; }
+.lf-ai-endpoint-field { display: grid; grid-template-columns: 80px 1fr auto; align-items: center; gap: 6px; }
+.lf-ai-endpoint-field input { width: 100%; }
+.lf-ai-endpoint-ids { font-size: 11px; color: var(--theia-descriptionForeground); word-break: break-all; }
+.lf-ai-endpoint-add { align-self: flex-start; }
+.lf-ai-default-model { min-width: 280px; }
+/* Theia 的输入框样式只针对 type=text：密码框照着补 */
+.lf-ai-endpoint-field input[type='password'] {
+    background: var(--theia-input-background); color: var(--theia-input-foreground);
+    border: 1px solid var(--theia-input-border, var(--theia-dropdown-border)); padding: 4px 6px; border-radius: 2px; font: inherit;
+}
+
+/* 设置里的 Git 署名 */
+.lf-git-identity { display: flex; flex-direction: column; gap: 6px; max-width: 520px; }
+.lf-git-identity-field { display: grid; grid-template-columns: 80px 1fr; align-items: center; gap: 6px; }
+.lf-git-identity-field input { width: 100%; }
+.lf-git-identity-buttons { display: flex; gap: 8px; }
+.lf-git-identity-info { font-size: 12px; color: var(--theia-descriptionForeground); }
+.lf-git-identity-message { font-size: 12px; min-height: 16px; }
+.lf-git-identity-error { color: var(--theia-errorForeground); }
+
+/* 芯片上下文区（当前 PDK 及来源，只读） */
+.lf-chip-context { padding: 2px 0 6px; border-bottom: 1px solid var(--theia-sideBarSectionHeader-border, transparent); margin-bottom: 4px; }
+.lf-chip-context-head { display: flex; align-items: baseline; gap: 4px; cursor: pointer; padding: 1px 8px; font-size: 12px; }
+.lf-chip-context-hybrid { flex: none; color: var(--theia-editorWarning-foreground); font-size: 11px; }
+.lf-chip-context-change { margin-left: auto; flex: none; cursor: pointer; color: var(--theia-textLink-foreground); }
+.lf-chip-context-change .codicon { margin-right: 2px; }
+.lf-pdk-select-dialog .lf-pdk-select { min-width: 460px; max-width: 640px; }
+.lf-pdk-select-row { padding: 6px 0; border-top: 1px solid var(--theia-editorWidget-border, transparent); }
+.lf-pdk-select-head { display: flex; gap: 8px; align-items: baseline; }
+.lf-pdk-select-name { font-weight: 600; }
+.lf-pdk-select-controls { display: flex; gap: 6px; margin-top: 4px; }
+.lf-pdk-select-controls select { flex: 1 1 auto; min-width: 0; max-width: 100%; }
+.lf-pdk-select-controls select[data-pdk-variant] { flex: 0 1 40%; }
+.lf-pdk-select-info { font-size: 12px; margin-top: 2px; }
+.lf-chip-context-name { font-weight: 600; flex: none; }
+.lf-chip-context-line { color: var(--theia-descriptionForeground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lf-chip-source-confirmed .lf-chip-context-line { color: var(--theia-foreground); }
+.lf-chip-context-detail { padding: 2px 8px 2px 24px; font-size: 12px; }
+.lf-chip-context-detail ul { margin: 0; padding-left: 16px; }
+.lf-chip-context-notice { padding-left: 24px; }
+
+.lf-conf-pdk-dialog .lf-pdk-select { max-width: 760px; max-height: 70vh; overflow-y: auto; }
+.lf-conf-field { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.lf-conf-row { display: flex; gap: 4px; margin-bottom: 2px; }
+.lf-conf-row input[type=text], .lf-conf-row select { flex: 1 1 0; min-width: 0; }

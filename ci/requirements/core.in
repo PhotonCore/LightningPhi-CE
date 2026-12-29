@@ -1,0 +1,20 @@
+# core 运行与测试的直接依赖。锁定结果是 core.lock（含所有传递依赖与 sha256）。
+# 重新生成（Python 3.12）：
+#   pip install pip-tools
+#   pip-compile --generate-hashes --allow-unsafe --strip-extras --no-header --annotation-style=line -o core.lock core.in
+siepic==0.5.31
+siepic_ebeam_pdk==0.4.53
+opics==0.3.3
+numpy
+pyyaml
+defusedxml
+# 序列发生器综合：WASI 形态，不需要系统 yosys
+yowasp-yosys==0.72.0.0.post1310
+# MCP 服务
+mcp==2.4.1
+# PDS 命令行（子进程里 import gdsfactory）
+gdsfactory==9.51.0
+# kfactory 3.0.4 要求 pydantic<2.14；mcp 兼容 2.12–2.13
+pydantic<2.14
+# sky130A 的 KLayout LVS 脚本在核心依赖 venv 里运行，要 import docopt（MIT）
+docopt==0.6.2

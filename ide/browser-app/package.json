@@ -1,0 +1,89 @@
+{
+  "private": true,
+  "name": "browser-app",
+  "version": "0.1.0",
+  "dependencies": {
+    "@theia/ai-chat": "1.76.0",
+    "@theia/ai-chat-ui": "1.76.0",
+    "@theia/ai-core": "1.76.0",
+    "@theia/ai-core-ui": "1.76.0",
+    "@theia/ai-history": "1.76.0",
+    "@theia/ai-ide": "1.76.0",
+    "@theia/ai-mcp": "1.76.0",
+    "@theia/ai-ollama": "1.76.0",
+    "@theia/ai-openai": "1.76.0",
+    "@theia/core": "1.76.0",
+    "@theia/editor": "1.76.0",
+    "@theia/file-search": "1.76.0",
+    "@theia/filesystem": "1.76.0",
+    "@theia/keymaps": "1.76.0",
+    "@theia/markers": "1.76.0",
+    "@theia/messages": "1.76.0",
+    "@theia/monaco": "1.76.0",
+    "@theia/navigator": "1.76.0",
+    "@theia/outline-view": "1.76.0",
+    "@theia/output": "1.76.0",
+    "@theia/plugin-ext": "1.76.0",
+    "@theia/plugin-ext-vscode": "1.76.0",
+    "@theia/preferences": "1.76.0",
+    "@theia/process": "1.76.0",
+    "@theia/scm": "1.76.0",
+    "@theia/search-in-workspace": "1.76.0",
+    "@theia/task": "1.76.0",
+    "@theia/terminal": "1.76.0",
+    "@theia/vsx-registry": "1.76.0",
+    "@theia/workspace": "1.76.0",
+    "lightningphi-ext": "0.1.0"
+  },
+  "devDependencies": {
+    "@theia/cli": "1.76.0"
+  },
+  "scripts": {
+    "bundle": "npm run rebuild && theia build --mode development",
+    "bundle:prod": "npm run rebuild && theia build --mode production",
+    "rebuild": "theia rebuild:browser --cacheRoot ..",
+    "start": "node lib/backend/main.js ${LF_WORKSPACE:+\"$LF_WORKSPACE\"} --hostname ${HOST:-127.0.0.1} --port ${PORT:-3000} --plugins=local-dir:../plugins",
+    "watch": "npm run rebuild && theia build --watch --mode development"
+  },
+  "theia": {
+    "target": "browser",
+    "frontend": {
+      "config": {
+        "applicationName": "LightningPhi™ EPDA",
+        "defaultTheme": "dark",
+        "preferences": {
+          "files.enableTrash": false,
+          "git.showActionButton": {
+            "commit": true,
+            "publish": false,
+            "sync": false
+          },
+          "ai-features.AiEnable.enableAI": true,
+          "ai-features.chat.toolConfirmation": {
+            "lightningflow_detectToolchain": "always_allow",
+            "lightningagent_getRequirements": "always_allow",
+            "lightningagent_proposeRequirement": "always_allow",
+            "lightningagent_addOpenQuestion": "always_allow",
+            "lightningagent_suggestFollowups": "always_allow",
+            "lightningagent_listWorkloads": "always_allow",
+            "lightningagent_listArchitectures": "always_allow",
+            "lightningagent_pdkList": "always_allow",
+            "lightningagent_processPropose": "always_allow",
+            "lightningagent_epdaCapabilities": "always_allow",
+            "lightningagent_epdaGetRun": "always_allow",
+            "lightningagent_epdaSubmitRun": "always_allow"
+          },
+          "ai-features.chat.defaultChatAgent": "LightningFlow"
+        },
+        "reloadOnReconnect": true
+      }
+    },
+    "backend": {
+      "config": {
+        "startupTimeout": -1,
+        "configurationFolder": ".ide",
+        "frontendConnectionTimeout": 1800000
+      }
+    }
+  }
+}
